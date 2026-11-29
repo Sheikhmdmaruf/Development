@@ -160,7 +160,7 @@ body.lock { overflow: hidden; }
 .shop-btn:hover { background: var(--accent); }
 .shop-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
 
-.carousel { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 3 * var(--gap)) / 4); gap: var(--gap); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 4px 0; }
+.carousel { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 3 * var(--gap)) / 4); gap: var(--gap); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; touch-action: pan-x pan-y; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0; }
 .carousel::-webkit-scrollbar { display: none; }
 .carousel .pcard { scroll-snap-align: start; }
 .carousel__nav { display: flex; justify-content: center; gap: 10px; margin-top: 36px; }
@@ -180,20 +180,20 @@ body.lock { overflow: hidden; }
 .tile__label p { font-size: 13.5px; color: var(--ink-2); line-height: 1.35; }
 
 /* ---------- Mosaic ---------- */
-.mosaic { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap); }
+.mosaic { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap); height: 580px; }
 .mosaic > .mosaic__col { grid-column: span 3; }
 .mosaic > .panel { grid-column: span 6; }
-.mosaic__col { display: grid; grid-template-rows: 1fr 1.25fr; gap: var(--gap); }
-.mosaic__col:last-child { grid-template-rows: 1.25fr 1fr; }
-.mosaic__img { border-radius: 14px; overflow: hidden; min-height: 260px; }
+.mosaic__col { display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1.25fr); gap: var(--gap); min-height: 0; }
+.mosaic__col:last-child { grid-template-rows: minmax(0, 1.25fr) minmax(0, 1fr); }
+.mosaic__img { border-radius: 14px; overflow: hidden; min-height: 0; height: 100%; }
 .mosaic__img svg { width: 100%; height: 100%; }
-.panel { position: relative; background: var(--accent); color: #fff; border-radius: 14px; padding: 52px 40px 44px; display: flex; flex-direction: column; align-items: center; text-align: center; overflow: hidden; }
+.panel { position: relative; background: var(--accent); color: #fff; border-radius: 14px; padding: 36px 40px 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; overflow: hidden; }
 .panel__title { font-family: var(--head); font-weight: 800; text-transform: uppercase; font-size: clamp(32px, 3.4vw, 48px); line-height: .95; letter-spacing: -0.06em; }
-.panel__art { position: relative; width: min(100%, 480px); aspect-ratio: 1; margin: 6px 0 -6px; }
+.panel__art { position: relative; width: min(100%, 230px); aspect-ratio: 1; margin: 12px 0 8px; flex: none; }
 .panel__arc { position: absolute; inset: 0; width: 100%; height: 100%; }
 #panelArt { position: absolute; inset: 6%; }
 #panelArt svg { width: 100%; height: 100%; overflow: visible; }
-.panel p { max-width: 390px; font-size: 15px; line-height: 1.45; color: rgba(255, 255, 255, .9); margin-bottom: 30px; }
+.panel p { max-width: 420px; font-size: 15px; line-height: 1.45; color: rgba(255, 255, 255, .9); margin-bottom: 20px; }
 
 /* ---------- Spec box ---------- */
 .spec { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 8px; background: #fff; border-radius: 34px; padding: 8px; border: 1px solid #ecebe6; }
@@ -398,10 +398,10 @@ body.lock { overflow: hidden; }
   .tiles { flex-direction: column; height: auto; }
   .tile { flex: none; height: 520px; }
   .tile .tile__label { opacity: 1; transform: none; }
-  .mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); height: auto; }
   .mosaic > .mosaic__col { grid-column: span 1; }
   .mosaic > .panel { grid-column: 1 / -1; grid-row: 1; padding: 48px 24px 36px; }
-  .mosaic__col, .mosaic__col:last-child { grid-template-rows: 300px 360px; }
+  .mosaic__col, .mosaic__col:last-child { grid-template-rows: 220px 260px; }
   .mosaic__img { min-height: 0; }
   .spec { grid-template-columns: 1fr; }
   .spec > .spec__list, .spec > .spec__media, .spec > .spec__side { grid-column: 1 / -1; }
@@ -445,7 +445,7 @@ body.lock { overflow: hidden; }
   .carousel { grid-auto-columns: 100%; }
   .cards { grid-template-columns: 1fr; }
   .tile { height: 420px; }
-  .mosaic__col, .mosaic__col:last-child { grid-template-rows: 220px 260px; }
+  .mosaic__col, .mosaic__col:last-child { grid-template-rows: 170px 200px; }
   .mosaic > .panel { padding: 40px 20px 32px; }
   .spec__media { aspect-ratio: 1; }
   .spec__list { padding: 20px 14px 0; }
