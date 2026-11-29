@@ -7,283 +7,343 @@
   <meta name="description" content="Hand-poured epoxy resin and gypsum showpieces: trays, coasters, clocks, planters, candle holders and custom gifts. Made in Dhaka.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-  <!-- Announcement marquee -->
-  <div class="announce" aria-label="Shop perks">
-    <div class="announce__track">
-      <span>Free delivery in Dhaka over ৳3,000</span><span>Cash on delivery all over Bangladesh</span><span>Custom names and colours on any piece</span><span>Every piece is poured by hand</span>
-      <span aria-hidden="true">Free delivery in Dhaka over ৳3,000</span><span aria-hidden="true">Cash on delivery all over Bangladesh</span><span aria-hidden="true">Custom names and colours on any piece</span><span aria-hidden="true">Every piece is poured by hand</span>
+<!-- ================= HEADER ================= -->
+<header class="header" id="top">
+  <nav class="header__nav" aria-label="Main">
+    <a href="#" data-panel="all">Shop</a>
+    <a href="#" data-panel="resin">Resin</a>
+    <a href="#" data-panel="gypsum">Gypsum</a>
+    <a href="#" data-panel="gift">Gifts</a>
+    <a href="#studio">Our studio</a>
+  </nav>
+  <button class="menu-btn" id="menuBtn" aria-label="Menu"><span></span><span></span></button>
+  <a href="#top" class="logo" aria-label="Tide and Plaster home">tide<i>&amp;</i>plaster</a>
+  <div class="header__right">
+    <a href="#help" class="header__help">Help</a>
+    <button class="icon-btn" id="searchOpen" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></button>
+    <button class="icon-btn" id="cartOpen" aria-label="Cart"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="icon-btn__count" id="cartCount">0</span></button>
+  </div>
+</header>
+<div class="mnav" id="mnav">
+  <a href="#" data-panel="all">Shop all</a><a href="#" data-panel="resin">Resin</a><a href="#" data-panel="gypsum">Gypsum</a><a href="#" data-panel="gift">Gifts</a><a href="#studio">Our studio</a><a href="#help">Help</a>
+</div>
+
+<main>
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <div class="hero__top">
+      <p class="hero__note">Hand-poured in Dhaka.<br>Cured for 72 hours.</p>
+      <div class="tabs" id="heroTabs" role="tablist"></div>
+      <div class="hero__ctrl">
+        <button class="sq-btn" data-panel="all" aria-label="See all pieces"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4.5" height="14" rx="1"/><rect x="13.5" y="5" width="4.5" height="14" rx="1"/></svg></button>
+        <button class="sq-btn" id="heroPrev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+        <span class="hero__count" id="heroCount">1 / 5</span>
+        <button class="sq-btn" id="heroNext" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></button>
+      </div>
+    </div>
+
+    <div class="hero__stage">
+      <svg class="hero__arc" id="heroArc" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+      <div class="hero__word" id="heroWord">OCEAN</div>
+      <div class="hero__art" id="heroArt"></div>
+      <div class="hero__ruler">
+        <svg id="heroRuler" viewBox="0 0 780 40" aria-hidden="true"></svg>
+        <span id="heroSize">35 × 22 cm</span>
+      </div>
+    </div>
+
+    <div class="hero__bar">
+      <p class="hero__desc"><a href="#" id="heroName">The Ocean Tray.</a> <span id="heroDesc"></span></p>
+      <div class="hero__swatch">
+        <div class="swatches" id="heroSwatches"></div>
+        <div><span id="heroColour">Sea / Foam</span><a href="#" id="heroDetails">Full details</a></div>
+      </div>
+      <div class="hero__btns">
+        <button class="btn btn--line" data-custom>Custom order</button>
+        <button class="btn btn--dark btn--price" id="heroBuy">Add to cart <span id="heroPrice">৳2,450</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= STATEMENT ================= -->
+  <section class="statement">
+    <p class="statement__text reveal">
+      Bring home <span class="inl" data-scene="pillA"></span> pieces poured by hand <em>for quiet mornings,</em> <span class="inl" data-scene="pillB"></span> <em>warm evenings and</em> <span class="inl" data-scene="pillC"></span> <em>every gift worth keeping.</em>
+    </p>
+  </section>
+
+  <!-- ================= NEW ARRIVALS ================= -->
+  <section class="sec">
+    <div class="wrap">
+      <div class="head-center reveal">
+        <h2 class="ht"><em>New</em> arrivals</h2>
+        <p>Fresh winter pours, cured in Dhaka and ready to ship now.</p>
+      </div>
+      <div class="carousel" id="newCarousel"></div>
+      <div class="carousel__nav">
+        <button class="circ" id="newPrev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+        <button class="circ circ--dark" id="newNext" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= COLLECTIONS ================= -->
+  <section class="sec">
+    <div class="wrap">
+      <div class="head-split reveal">
+        <h2 class="ht">Explore our<br><em>collection</em></h2>
+        <p>Two materials, one quiet style. Find the right piece for your table, your shelf or someone you love.</p>
+      </div>
+      <div class="tiles" id="tiles">
+        <a href="#" class="tile is-active" data-panel="resin">
+          <div class="tile__img" data-scene="tileResin"></div>
+          <div class="tile__label"><div><h3>Epoxy resin</h3><p>Trays, coasters and clocks with a glassy, sea-deep finish.</p></div><span class="arrow-btn"><svg viewBox="0 0 24 24"><path d="M8 16L16 8M9 8h7v7"/></svg></span></div>
+        </a>
+        <a href="#" class="tile" data-panel="gypsum">
+          <div class="tile__img" data-scene="tileGypsum"></div>
+          <div class="tile__label"><div><h3>Gypsum</h3><p>Matte planters, arches and calm faces in soft stone tones.</p></div><span class="arrow-btn"><svg viewBox="0 0 24 24"><path d="M8 16L16 8M9 8h7v7"/></svg></span></div>
+        </a>
+        <a href="#" class="tile" data-panel="gift">
+          <div class="tile__img" data-scene="tileGift"></div>
+          <div class="tile__label"><div><h3>Gifts</h3><p>Name plates, keepsakes and sets, wrapped and ready to give.</p></div><span class="arrow-btn"><svg viewBox="0 0 24 24"><path d="M8 16L16 8M9 8h7v7"/></svg></span></div>
+        </a>
+      </div>
+      <div class="center"><button class="btn btn--dark btn--sq" data-panel="all">Explore all pieces</button></div>
+    </div>
+  </section>
+
+  <!-- ================= MOSAIC / FEATURE ================= -->
+  <section class="sec">
+    <div class="wrap">
+      <div class="head-center reveal">
+        <h2 class="ht">Poured <em>slow,</em><br>kept forever</h2>
+        <p>Resin that stays clear, gypsum that stays strong, and finishes we sand by hand.</p>
+      </div>
+      <div class="mosaic">
+        <div class="mosaic__col">
+          <div class="mosaic__img" data-scene="mosA"></div>
+          <div class="mosaic__img mosaic__img--tall" data-scene="mosB"></div>
+        </div>
+        <div class="panel reveal">
+          <h3 class="panel__title">Deep as the sea,<br>clear as glass</h3>
+          <div class="panel__art">
+            <svg class="panel__arc" id="panelArc" viewBox="0 0 600 600" aria-hidden="true"></svg>
+            <div id="panelArt"></div>
+          </div>
+          <p>The River Wall Clock splits real mango wood with a teal resin river. Three days to cure, 30 cm across, silent sweep hands.</p>
+          <button class="btn btn--white" data-quick="river-clock">Shop the River Clock</button>
+        </div>
+        <div class="mosaic__col">
+          <div class="mosaic__img mosaic__img--tall" data-scene="mosC"></div>
+          <div class="mosaic__img" data-scene="mosD"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CRAFT / SPEC BOX ================= -->
+  <section class="sec">
+    <div class="wrap">
+      <div class="head-split reveal">
+        <h2 class="ht">Craft you<br><em>can feel</em></h2>
+        <p>Glass-smooth resin, a hand-sanded edge and a sealed base that never scratches your table.</p>
+      </div>
+      <div class="spec">
+        <ol class="spec__list">
+          <li><span>01</span><div><h4>Crystal-clear resin</h4><p>UV-stable and food-safe, so it stays clear and won't turn yellow.</p></div></li>
+          <li><span>02</span><div><h4>Hand-sanded edge</h4><p>Every rim is sanded and polished until it feels soft in your hand.</p></div></li>
+          <li><span>03</span><div><h4>Felt-sealed base</h4><p>A soft base protects your table and stops the piece from sliding.</p></div></li>
+        </ol>
+        <div class="spec__media">
+          <span class="chip-label">The Ocean Tray</span>
+          <div id="specArt"></div>
+        </div>
+        <div class="spec__side">
+          <div class="spec__stats">
+            <div><strong>900 g</strong><span>a tray, 35 × 22</span></div>
+            <div><strong>72 h</strong><span>cure time</span></div>
+          </div>
+          <p class="spec__colour">Colour <b id="specColour">Sea / Foam</b></p>
+          <div class="thumbs" id="specThumbs"></div>
+          <p class="spec__note">Cash on delivery all over Bangladesh. Broken in transit? We replace it free.</p>
+          <button class="btn btn--dark btn--price btn--big" data-add="ocean-tray">Shop the Tray <span>৳2,450</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BEST SELLERS ================= -->
+  <section class="sec">
+    <div class="wrap">
+      <div class="head-split reveal">
+        <h2 class="ht">Best <em>sellers</em></h2>
+        <div class="head-split__side"><p>Our most-loved pieces, chosen again and again as gifts.</p><a href="#" class="ulink" data-panel="all">See all pieces</a></div>
+      </div>
+      <div class="cards" id="bestGrid"></div>
+    </div>
+  </section>
+
+  <!-- ================= MARQUEE ================= -->
+  <section class="wrap">
+    <div class="band" aria-hidden="true">
+      <div class="band__row"><div class="band__track" id="bandA"></div></div>
+      <div class="band__row band__row--rev"><div class="band__track" id="bandB"></div></div>
+    </div>
+  </section>
+
+  <!-- ================= STUDIO ================= -->
+  <section class="sec" id="studio">
+    <div class="wrap">
+      <div class="head-split reveal">
+        <h2 class="ht">Made in<br><em>Dhaka, Bangladesh</em></h2>
+        <p>Our small studio has two benches: resin on one, gypsum on the other. Every piece is mixed, poured, sanded and packed by the same few hands.</p>
+      </div>
+      <div class="studio">
+        <figure class="studio__img"><span class="chip-label">The resin bench</span><div data-scene="studioA"></div></figure>
+        <figure class="studio__img"><span class="chip-label">A face fresh from the mould</span><div data-scene="studioB"></div></figure>
+        <div class="studio__side">
+          <div class="stat"><p><strong>2</strong><a href="#" data-panel="all">materials</a></p><span>Glass-clear resin and soft, chalky gypsum, often in one piece.</span></div>
+          <div class="stat"><p><strong>72 h</strong><a href="#" data-panel="resin">to cure</a></p><span>Every resin pour rests for three days before it leaves the studio.</span></div>
+          <div class="stat"><p><strong>7 days</strong><a href="#" data-custom>for custom work</a></p><span>Names, wedding flowers and your own colours, sketched in 24 hours.</span></div>
+          <button class="btn btn--dark btn--price btn--big" data-custom>Start a custom order <span>Dhaka, BD</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer" id="help">
+  <div class="wrap">
+    <div class="perks">
+      <div><h5>Free delivery over ৳3,000</h5><p>Inside Dhaka, 1 to 2 days</p></div>
+      <div><h5>Cash on delivery</h5><p>All 64 districts, pay at your door</p></div>
+      <div><h5>Safe packing</h5><p>Broken in transit? Replaced free</p></div>
+      <div><h5>Custom orders</h5><p>Your names and colours, in 7 days</p></div>
+    </div>
+    <div class="foot">
+      <div class="foot__brand">
+        <a href="#top" class="logo logo--light">tide<i>&amp;</i>plaster</a>
+        <p>Handmade resin and gypsum showpieces, poured in Dhaka, Bangladesh.</p>
+        <a href="tel:+8801700000000">+880 1700-000000</a>
+        <a href="mailto:hello@tideandplaster.com">hello@tideandplaster.com</a>
+        <span class="foot__hours">Sat to Thu, 10 am to 8 pm</span>
+        <div class="socials">
+          <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M14 8h2V5h-2.5C11 5 10 6.6 10 8.8V11H8v3h2v6h3v-6h2.3l.5-3H13V9c0-.6.4-1 1-1Z" fill="currentColor" stroke="none"/></svg></a>
+          <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" rx="4.5"/><circle cx="12" cy="12" r="3.5"/><circle cx="16.6" cy="7.4" r=".6" fill="currentColor"/></svg></a>
+          <a href="#" aria-label="YouTube"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12" rx="3.5"/><path d="M10.5 9.5v5l4-2.5Z" fill="currentColor"/></svg></a>
+          <a href="#" aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M13 4v10.5a2.8 2.8 0 1 1-2.8-2.8M13 4c.4 2.3 2 3.8 4.5 4"/></svg></a>
+        </div>
+      </div>
+      <div class="foot__col"><h6>Shop</h6><a href="#" data-panel="all">All pieces</a><a href="#" data-panel="resin">Resin</a><a href="#" data-panel="gypsum">Gypsum</a><a href="#" data-panel="gift">Gifts</a><a href="#" data-custom>Custom order</a></div>
+      <div class="foot__col"><h6>Help</h6><a href="#" data-info="delivery">Delivery</a><a href="#" data-info="returns">Returns</a><a href="#" data-info="care">Care</a><a href="#" data-info="payment">Payment</a></div>
+      <div class="foot__col"><h6>Company</h6><a href="#studio">Our studio</a><a href="#" data-custom>Corporate gifts</a><a href="#" data-custom>Contact</a></div>
+      <form class="news" id="newsForm">
+        <h5>Be the first to know</h5>
+        <p>One message when a new collection drops, a day before everyone else.</p>
+        <div class="news__field"><input type="email" placeholder="Email address" required aria-label="Email address"><button class="btn btn--dark">Sign up</button></div>
+      </form>
+    </div>
+    <div class="foot__bottom">
+      <div><p>© <span id="year"></span> Tide &amp; Plaster. Poured by hand in Dhaka, Bangladesh.</p><p class="foot__legal"><a href="#" data-info="privacy">Privacy</a><a href="#" data-info="terms">Terms</a><span>Bangladesh (BDT ৳)</span></p></div>
+      <div class="pay"><span>bKash</span><span>Nagad</span><span>Visa</span><span>Mastercard</span><span>Cash on delivery</span></div>
     </div>
   </div>
+</footer>
 
-  <!-- Header -->
-  <header class="header" id="top">
-    <div class="container header__inner">
-      <a href="#top" class="logo">tide<span>&amp;</span>plaster</a>
-      <nav class="nav" id="nav">
-        <a href="#shop" data-filter="all">Shop all</a>
-        <a href="#shop" data-filter="resin">Resin</a>
-        <a href="#shop" data-filter="gypsum">Gypsum</a>
-        <a href="#custom">Custom orders</a>
-        <a href="#studio">Our studio</a>
-      </nav>
-      <div class="header__actions">
-        <button class="cart-btn" id="cartOpen" aria-label="Open cart">
-          Cart <span class="cart-count" id="cartCount">0</span>
-        </button>
-        <button class="menu-btn" id="menuBtn" aria-label="Open menu"><span></span><span></span></button>
-      </div>
+<!-- ================= OVERLAYS ================= -->
+<!-- All pieces panel -->
+<div class="sheet" id="sheet" aria-hidden="true">
+  <div class="sheet__head wrap">
+    <h2 class="ht ht--sm" id="sheetTitle">All <em>pieces</em></h2>
+    <div class="filters" id="filters">
+      <button data-filter="all">All</button><button data-filter="resin">Resin</button><button data-filter="gypsum">Gypsum</button><button data-filter="gift">Gifts</button>
     </div>
-  </header>
+    <button class="circ" data-close-sheet aria-label="Close"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+  </div>
+  <div class="wrap"><div class="cards" id="sheetGrid"></div></div>
+</div>
 
-  <main>
-    <!-- Hero carousel -->
-    <section class="hero">
-      <div class="container hero__grid">
-        <div class="hero__text">
-          <p class="eyebrow">Hand-poured in Dhaka</p>
-          <h1 class="hero__title">Small pieces of calm for your home.</h1>
-          <p class="hero__lead">Resin that holds the sea, gypsum as soft as chalk. Showpieces and gifts made one at a time, ready to bring home.</p>
-          <div class="hero__product">
-            <div class="hero__meta"><span id="heroIndex">1 / 5</span><span id="heroTag">Ocean blue</span></div>
-            <h2 id="heroName">Ocean Wave Tray</h2>
-            <p id="heroDesc"></p>
-            <div class="hero__btns">
-              <button class="btn btn--dark" id="heroBuy">Add to cart · <span id="heroPrice"></span></button>
-              <button class="btn btn--ghost" id="heroDetails">Full details</button>
-            </div>
-          </div>
-        </div>
-        <div class="hero__visual">
-          <div class="hero__art" id="heroArt"></div>
-          <div class="hero__controls">
-            <button class="round" id="heroPrev" aria-label="Previous">←</button>
-            <div class="hero__dots" id="heroDots"></div>
-            <button class="round" id="heroNext" aria-label="Next">→</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- New arrivals -->
-    <section class="section" id="new">
-      <div class="container">
-        <div class="section__head">
-          <div>
-            <h2 class="h2">New arrivals</h2>
-            <p class="muted">Fresh pours for winter, cured and ready to ship.</p>
-          </div>
-          <a href="#shop" class="link">See everything →</a>
-        </div>
-        <div class="rail" id="newRail"></div>
-      </div>
-    </section>
-
-    <!-- Collections -->
-    <section class="section section--tint">
-      <div class="container">
-        <h2 class="h2">Explore our collections</h2>
-        <div class="collections">
-          <a href="#shop" class="collection" data-filter="resin">
-            <div class="collection__art" data-art="tray" data-pal="ocean"></div>
-            <div><h3>Epoxy resin</h3><p>Trays, coasters, clocks and keepsakes with a glassy finish.</p></div>
-          </a>
-          <a href="#shop" class="collection" data-filter="gypsum">
-            <div class="collection__art" data-art="planter" data-pal="chalk"></div>
-            <div><h3>Gypsum</h3><p>Matte planters, candle holders and sculptures in soft, earthy tones.</p></div>
-          </a>
-          <a href="#custom" class="collection">
-            <div class="collection__art" data-art="plate" data-pal="rose"></div>
-            <div><h3>Custom gifts</h3><p>Names, wedding flowers and dates, set in resin forever.</p></div>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Feature band -->
-    <section class="feature">
-      <div class="container feature__grid">
-        <div class="feature__art" data-art="clock" data-pal="ocean"></div>
-        <div class="feature__text">
-          <p class="eyebrow eyebrow--light">Signature piece</p>
-          <h2 class="h2">Made slowly, kept for years.</h2>
-          <p>The River Wall Clock pairs real mango wood with a deep resin river. Each one takes three days to cure, so no two are the same.</p>
-          <div class="feature__stats">
-            <div><strong>30 cm</strong><span>diameter</span></div>
-            <div><strong>72 h</strong><span>curing time</span></div>
-            <div><strong>Silent</strong><span>sweep movement</span></div>
-          </div>
-          <button class="btn btn--light" data-quick="river-clock">Shop the River Clock</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Craft features -->
-    <section class="section">
-      <div class="container">
-        <h2 class="h2 center">Crafted you can feel</h2>
-        <div class="features">
-          <div class="feat"><span class="feat__num">01</span><h3>Crystal-clear resin</h3><p>UV-stable, food-safe epoxy that stays clear and won't turn yellow in the sun.</p></div>
-          <div class="feat"><span class="feat__num">02</span><h3>Dense gypsum</h3><p>Strong art-grade plaster, hand-sanded and sealed so it can handle daily use.</p></div>
-          <div class="feat"><span class="feat__num">03</span><h3>Poured one by one</h3><p>Colours are mixed by eye for each pour. Small marks and swirls make every piece one of a kind.</p></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Trust strip -->
-    <section class="trust">
-      <div class="container trust__inner">
-        <p>Cash on delivery all over Bangladesh. Free delivery in Dhaka over ৳3,000. Broken in transit? We replace it free.</p>
-        <a href="#shop" class="btn btn--dark">Start shopping</a>
-      </div>
-    </section>
-
-    <!-- Shop all -->
-    <section class="section" id="shop">
-      <div class="container">
-        <div class="section__head">
-          <div>
-            <h2 class="h2">Shop all pieces</h2>
-            <p class="muted" id="shopCount"></p>
-          </div>
-          <div class="filters" id="filters">
-            <button class="chip is-active" data-filter="all">All</button>
-            <button class="chip" data-filter="resin">Resin</button>
-            <button class="chip" data-filter="gypsum">Gypsum</button>
-            <button class="chip" data-filter="gift">Gifts</button>
-          </div>
-        </div>
-        <div class="grid" id="shopGrid"></div>
-      </div>
-    </section>
-
-    <!-- Perk ticker -->
-    <div class="ticker" aria-hidden="true">
-      <div class="ticker__track">
-        <span>Hand-poured resin</span><span>Sealed gypsum</span><span>Custom names</span><span>Gift wrapping</span><span>Cash on delivery</span><span>Made in Dhaka</span>
-        <span>Hand-poured resin</span><span>Sealed gypsum</span><span>Custom names</span><span>Gift wrapping</span><span>Cash on delivery</span><span>Made in Dhaka</span>
-      </div>
-    </div>
-
-    <!-- Studio story -->
-    <section class="section" id="studio">
-      <div class="container story">
-        <div class="story__text">
-          <p class="eyebrow">Our studio</p>
-          <h2 class="h2">One small studio, two materials.</h2>
-          <p>Tide &amp; Plaster started at a kitchen table with one silicone mould and a bag of plaster. Today we still pour every piece by hand in our small Dhaka studio: resin on one bench, gypsum on the other.</p>
-          <div class="stats">
-            <div><strong>100%</strong><span>hand-poured</span></div>
-            <div><strong>72 h</strong><span>cure for every resin piece</span></div>
-            <div><strong>7 days</strong><span>for most custom orders</span></div>
-          </div>
-        </div>
-        <div class="story__imgs">
-          <figure><div class="story__art" data-art="coaster" data-pal="amethyst"></div><figcaption>The resin bench</figcaption></figure>
-          <figure><div class="story__art" data-art="bust" data-pal="sand"></div><figcaption>Fresh from the mould</figcaption></figure>
-        </div>
-      </div>
-    </section>
-
-    <!-- Custom order -->
-    <section class="section section--tint" id="custom">
-      <div class="container custom">
-        <div>
-          <p class="eyebrow">Custom orders</p>
-          <h2 class="h2">Make it yours.</h2>
-          <p class="muted">Wedding flowers, a baby's name, your shop logo, your own colours. Tell us your idea and we'll send a price and a sketch within 24 hours.</p>
-          <ul class="ticks">
-            <li>Preserve wedding or event flowers</li>
-            <li>Name plates and door signs</li>
-            <li>Corporate gifts in bulk</li>
-          </ul>
-        </div>
-        <form class="form" id="customForm">
-          <label>Your name<input name="name" required placeholder="e.g. Nusrat"></label>
-          <label>Phone / WhatsApp<input name="phone" required placeholder="01XXXXXXXXX" inputmode="tel"></label>
-          <label>What would you like?
-            <select name="type">
-              <option>Name plate</option>
-              <option>Flower preservation</option>
-              <option>Resin tray or coaster set</option>
-              <option>Gypsum décor</option>
-              <option>Something else</option>
-            </select>
-          </label>
-          <label>Tell us more<textarea name="notes" rows="4" placeholder="Colours, size, names, date you need it..."></textarea></label>
-          <button class="btn btn--dark" type="submit">Send on WhatsApp</button>
-        </form>
-      </div>
-    </section>
-  </main>
-
-  <!-- Footer -->
-  <footer class="footer">
-    <div class="container">
-      <div class="footer__top">
-        <div>
-          <a href="#top" class="logo logo--big">tide<span>&amp;</span>plaster</a>
-          <p class="footer__note">Handmade resin and gypsum showpieces.<br>Dhaka, Bangladesh.</p>
-        </div>
-        <div class="footer__cols">
-          <div><h4>Shop</h4><a href="#shop" data-filter="all">All pieces</a><a href="#shop" data-filter="resin">Resin</a><a href="#shop" data-filter="gypsum">Gypsum</a><a href="#custom">Custom orders</a></div>
-          <div><h4>Help</h4><a href="#faq-delivery" class="faq-link">Delivery</a><a href="#faq-returns" class="faq-link">Returns</a><a href="#faq-care" class="faq-link">Caring for your piece</a></div>
-          <div><h4>Contact</h4><a href="tel:+8801700000000">+880 1700-000000</a><a href="mailto:hello@tideandplaster.com">hello@tideandplaster.com</a><a href="#">Facebook</a><a href="#">Instagram</a></div>
-        </div>
-      </div>
-      <div class="faq" id="faq">
-        <details id="faq-delivery"><summary>Delivery</summary><p>Inside Dhaka: 1 to 2 days, ৳70 (free over ৳3,000). Outside Dhaka: 3 to 5 days, ৳130. Cash on delivery is available everywhere.</p></details>
-        <details id="faq-returns"><summary>Returns</summary><p>If a piece arrives broken, send us a photo within 24 hours and we'll replace it free. Custom pieces can't be returned unless they arrive damaged.</p></details>
-        <details id="faq-care"><summary>Caring for your piece</summary><p>Wipe resin with a soft damp cloth. Keep hot pots off resin trays. Gypsum is sealed but not waterproof, so keep it dry and dust it with a soft brush.</p></details>
-      </div>
-      <div class="footer__bottom">
-        <span>© <span id="year"></span> Tide &amp; Plaster</span>
-        <span>Made by hand, one pour at a time.</span>
-      </div>
-    </div>
-  </footer>
-
-  <!-- Quick view modal -->
-  <div class="modal" id="modal" aria-hidden="true">
-    <div class="modal__backdrop" data-close></div>
-    <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="mName">
-      <button class="modal__close" data-close aria-label="Close">×</button>
-      <div class="modal__art" id="mArt"></div>
-      <div class="modal__body">
-        <p class="eyebrow" id="mCat"></p>
-        <h3 id="mName"></h3>
-        <p class="modal__price" id="mPrice"></p>
-        <p id="mDesc" class="muted"></p>
-        <dl class="specs" id="mSpecs"></dl>
-        <div class="qty">
-          <button id="mMinus" aria-label="Less">−</button><span id="mQty">1</span><button id="mPlus" aria-label="More">+</button>
-        </div>
-        <button class="btn btn--dark btn--full" id="mAdd">Add to cart</button>
+<!-- Quick view -->
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="backdrop" data-close></div>
+  <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="mName">
+    <button class="circ modal__x" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+    <div class="modal__art" id="mArt"></div>
+    <div class="modal__body">
+      <span class="chip-label chip-label--static" id="mCat"></span>
+      <h3 id="mName"></h3>
+      <p class="modal__price" id="mPrice"></p>
+      <p class="modal__desc" id="mDesc"></p>
+      <dl class="specs" id="mSpecs"></dl>
+      <div class="modal__buy">
+        <div class="qty"><button id="mMinus" aria-label="Less">−</button><span id="mQty">1</span><button id="mPlus" aria-label="More">+</button></div>
+        <button class="btn btn--dark btn--price btn--grow" id="mAdd">Add to cart <span id="mAddPrice"></span></button>
       </div>
     </div>
   </div>
+</div>
 
-  <!-- Cart drawer -->
-  <div class="drawer" id="drawer" aria-hidden="true">
-    <div class="drawer__backdrop" data-dclose></div>
-    <aside class="drawer__panel" aria-label="Cart">
-      <div class="drawer__head"><h3>Your cart</h3><button class="modal__close" data-dclose aria-label="Close cart">×</button></div>
-      <div class="ship-bar"><p id="shipMsg"></p><div class="ship-bar__track"><div id="shipFill"></div></div></div>
-      <div class="drawer__items" id="cartItems"></div>
-      <div class="drawer__foot">
-        <div class="row"><span>Subtotal</span><strong id="cartTotal">৳0</strong></div>
-        <p class="muted small">Delivery is added when we confirm your order.</p>
-        <button class="btn btn--dark btn--full" id="checkout">Order on WhatsApp</button>
-      </div>
-    </aside>
+<!-- Info (help pages) -->
+<div class="modal" id="info" aria-hidden="true">
+  <div class="backdrop" data-close></div>
+  <div class="modal__box modal__box--narrow" role="dialog" aria-modal="true">
+    <button class="circ modal__x" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+    <div class="modal__body"><h3 id="infoTitle"></h3><div class="info__text" id="infoText"></div></div>
   </div>
+</div>
 
-  <div class="toast" id="toast"></div>
+<!-- Custom order -->
+<div class="modal" id="custom" aria-hidden="true">
+  <div class="backdrop" data-close></div>
+  <div class="modal__box modal__box--narrow" role="dialog" aria-modal="true" aria-labelledby="cTitle">
+    <button class="circ modal__x" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+    <form class="modal__body form" id="customForm">
+      <h3 id="cTitle">Custom order</h3>
+      <p class="modal__desc">Tell us your idea. We'll reply on WhatsApp with a price and a sketch within 24 hours.</p>
+      <label>Your name<input name="name" required placeholder="e.g. Nusrat"></label>
+      <label>Phone / WhatsApp<input name="phone" required placeholder="01XXXXXXXXX" inputmode="tel"></label>
+      <label>What would you like?
+        <select name="type"><option>Name plate</option><option>Flower preservation</option><option>Resin tray or coaster set</option><option>Gypsum décor</option><option>Corporate gifts</option><option>Something else</option></select>
+      </label>
+      <label>Details<textarea name="notes" rows="3" placeholder="Colours, size, names, the date you need it..."></textarea></label>
+      <button class="btn btn--dark btn--big" type="submit">Send on WhatsApp</button>
+    </form>
+  </div>
+</div>
 
-  <script src="script.js"></script>
+<!-- Search -->
+<div class="modal" id="search" aria-hidden="true">
+  <div class="backdrop" data-close></div>
+  <div class="modal__box modal__box--narrow modal__box--top" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="modal__body">
+      <div class="search__field"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input id="searchInput" placeholder="Search trays, coasters, planters..." aria-label="Search products"></div>
+      <div class="search__list" id="searchList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Cart -->
+<div class="drawer" id="drawer" aria-hidden="true">
+  <div class="backdrop" data-dclose></div>
+  <aside class="drawer__panel" aria-label="Cart">
+    <div class="drawer__head"><h3 class="ht ht--sm">Your <em>cart</em></h3><button class="circ" data-dclose aria-label="Close cart"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>
+    <div class="ship"><p id="shipMsg"></p><div class="ship__track"><div id="shipFill"></div></div></div>
+    <div class="drawer__items" id="cartItems"></div>
+    <div class="drawer__foot">
+      <div class="drawer__row"><span>Subtotal</span><strong id="cartTotal">৳0</strong></div>
+      <p class="drawer__small">Delivery is added when we confirm your order on WhatsApp.</p>
+      <button class="btn btn--dark btn--big" id="checkout">Order on WhatsApp</button>
+    </div>
+  </aside>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="script.js"></script>
 </body>
 </html>

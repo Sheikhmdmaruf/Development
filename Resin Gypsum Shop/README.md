@@ -6,8 +6,10 @@ An online shop website for handmade epoxy resin and gypsum showpieces. It is pla
 Double-click `index.html`, or upload the folder to any static host (Netlify, Vercel, GitHub Pages).
 
 ## Features
-- Announcement bar, product hero carousel, new arrivals, collections, signature piece, best features, studio story
-- Shop grid with filters (Resin, Gypsum, Gifts), quick-view popup, sale and new badges
+- Full-screen hero: giant product word, product tabs, tick-mark arc, size ruler and colour swatches
+- Two-tone headings, white product cards with a price tab, New arrivals slider, Best sellers grid
+- Collection tiles, a coloured feature panel between scenes, a "Craft you can feel" spec box, moving text bands, studio story, dark footer with newsletter
+- "All pieces" panel with filters (Resin, Gypsum, Gifts), search, quick-view popup, sale and new badges
 - Cart drawer with a free delivery bar (saved in the browser)
 - Checkout and custom order form send the order to WhatsApp
 - Product pictures are drawn in code (SVG), so you can swap in real photos later
