@@ -24,4 +24,4 @@ In `script.js`:
 Phone, email and social links are in the footer of `index.html`.
 
 ## Grid
-Every section uses one 12-column grid (16px gap, max width 1440px) with the same left and right edges as the top menu bar. Add `?grid` to the end of the page address to see the columns.
+Same grid system as amble.framer.media: 12 columns, 16px gap, no max width. Side margin 36px on desktop (1200px+), 20px on tablet (810-1199px), 16px on phone. Every section uses the same left and right edges as the top menu bar. Add `?grid` to the end of the page address to see the columns.
