@@ -9,7 +9,7 @@ import type { CaseStudy } from './types';
      client, role, duration, tools, team  -> details panel (top right)
      metrics: 3 cards under the header
      steps:   numbered story panels — each has a title and paragraphs
-     gallery: images at the end — 1 wide + 2 half
+     gallery: images at the end — 1 wide + 2 half, then any extra images stacked full width
               (use paths like "/images/food-1.jpg"; leave out to show placeholders)
 
    Projects without an entry still get a page with an overview.

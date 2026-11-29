@@ -1,2 +1,12 @@
-@model bool
-@if (Model) { <span class="pill ok">Published</span> } else { <span class="pill off">Hidden</span> }
+@model (int Id, bool Published)
+@* On/off switch: Published (shown on the website) or Hidden. admin.js saves it straight away; without JS the form posts. *@
+@{
+    var c = ViewContext.RouteData.Values["controller"];
+}
+<form asp-antiforgery="true" class="inline" method="post" action="/@c/togglepublish/@Model.Id" data-pub-toggle>
+    <button class="switch@(Model.Published ? " on" : "")" role="switch" aria-label="Publish" aria-checked="@(Model.Published ? "true" : "false")"
+            title="@(Model.Published ? "On the website. Click to hide it." : "Hidden. Click to publish it on the website.")">
+        <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+        <span class="switch-text">Publish</span>
+    </button>
+</form>

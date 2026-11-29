@@ -25,7 +25,7 @@ public static class Rows
         Area("", "Text", $"Steps[{i}].Body", s?.Body, 5, "leave an empty line between paragraphs"));
 
     public static string ProjectImage(string i, ProjectImage? g) => Row(
-        $"""<div>{Image($"Gallery[{i}].Url", g?.Url)}</div>""");
+        $"""<div><span class="label">Shows as <span class="pill accent" data-rep-role></span></span>{Image($"Gallery[{i}].Url", g?.Url)}</div>""");
 
     public static string ServiceMetric(string i, ServiceMetric? m) => Row(
         Text("c4", "Label", $"Metrics[{i}].Label", m?.Label, 60, "Duration") +

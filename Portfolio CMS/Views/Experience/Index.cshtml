@@ -21,7 +21,7 @@
                         <td><a class="title" href="/experience/edit/@e.Id">@e.Title</a>@if (e.IsCurrent) { <span class="pill accent" style="margin-left:6px">Current</span> }<div class="sub">@e.Subtitle</div></td>
                         <td class="hide-sm" style="white-space:nowrap">@e.When</td>
                         <td class="hide-sm">@e.Location</td>
-                        <td><partial name="_Status" model="e.IsPublished" /></td>
+                        <td><partial name="_Status" model="(e.Id, e.IsPublished)" /></td>
                         <td><partial name="_RowActions" model="(e.Id, e.IsPublished, e.Title)" /></td>
                     </tr>
                 }
@@ -39,7 +39,7 @@
                         <p class="card-text">@e.Subtitle</p>
                         @if (e.IsCurrent) { <span style="margin-top:auto"><span class="pill accent">Current</span></span> }
                     </div>
-                    <div class="card-foot"><partial name="_Status" model="e.IsPublished" /><partial name="_RowActions" model="(e.Id, e.IsPublished, e.Title)" /></div>
+                    <div class="card-foot"><partial name="_Status" model="(e.Id, e.IsPublished)" /><partial name="_RowActions" model="(e.Id, e.IsPublished, e.Title)" /></div>
                 </div>
             }
         </div>

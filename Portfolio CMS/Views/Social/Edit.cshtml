@@ -27,7 +27,7 @@
         <field for="IconUrl" kind="image" hint="optional — PNG, JPG or WebP; replaces the built-in icon" />
         <field for="ShowInSidebar" span="4" kind="check" />
         <field for="ShowInFooter" span="4" kind="check" />
-        <field for="IsPublished" span="4" kind="check" />
+        <field for="IsPublished" span="4" kind="switch" />
         <input type="hidden" name="SortOrder" value="@Model.SortOrder" />
     </div></div>
     <partial name="_SaveBar" model="Model" />

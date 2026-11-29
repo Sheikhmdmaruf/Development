@@ -25,7 +25,7 @@
                         <td><div class="cell-flex"><span class="thumb" style="@Bg(p)"></span><div><a class="title" href="/projects/edit/@p.Id">@p.Title</a>@if (!string.IsNullOrEmpty(p.Badge)) { <span class="pill accent" style="margin-left:6px">@p.Badge</span> }<div class="sub">@p.Summary</div></div></div></td>
                         <td class="hide-sm">@p.Category</td>
                         <td class="hide-sm">@p.Year</td>
-                        <td><partial name="_Status" model="p.IsPublished" /></td>
+                        <td><partial name="_Status" model="(p.Id, p.IsPublished)" /></td>
                         <td><partial name="_RowActions" model="(p.Id, p.IsPublished, p.Title)" /></td>
                     </tr>
                 }
@@ -43,7 +43,7 @@
                         <a class="card-title" href="/projects/edit/@p.Id">@p.Title</a>
                         <p class="card-text">@p.Summary</p>
                     </div>
-                    <div class="card-foot"><partial name="_Status" model="p.IsPublished" /><partial name="_RowActions" model="(p.Id, p.IsPublished, p.Title)" /></div>
+                    <div class="card-foot"><partial name="_Status" model="(p.Id, p.IsPublished)" /><partial name="_RowActions" model="(p.Id, p.IsPublished, p.Title)" /></div>
                 </div>
             }
         </div>

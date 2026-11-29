@@ -26,7 +26,7 @@
         <field for="Color1" span="3" kind="color" hint="used when there is no image" />
         <field for="Color2" span="3" kind="color" />
         <field for="Slug" span="6" slug="true" hint="auto from title" />
-        <field for="IsPublished" span="6" kind="check" />
+        <field for="IsPublished" span="6" kind="switch" />
         <input type="hidden" name="SortOrder" value="@Model.SortOrder" />
     </div></div>
 
@@ -37,6 +37,7 @@
         <field for="Duration" span="4" />
         <field for="Tools" span="4" />
         <field for="Team" span="4" />
+        <field for="Result" kind="area" rows="3" hint="shown under Client, Year, Role, Category and Services on the project page" />
 
         <div class="section-title"><h2>Metrics</h2><p class="muted small">Usually 3 cards under the header.</p></div>
         <div class="rep" data-rep>
@@ -45,18 +46,22 @@
             <button type="button" class="btn rep-add" data-rep-add>+ Add metric</button>
         </div>
 
-        <div class="section-title"><h2>Story steps</h2><p class="muted small">Numbered panels, e.g. Challenge, Process, Result.</p></div>
+        <div class="section-title"><h2>Story steps</h2><p class="muted small">Numbered panels, e.g. Challenge, Process. Put the result in the Result field above (an old step called “Result” still works and also shows there).</p></div>
         <div class="rep" data-rep>
             <template>@Html.Raw(Rows.ProjectStep("__i__", null))</template>
             @for (var i = 0; i < Model.Steps.Count; i++) { @Html.Raw(Rows.ProjectStep(i.ToString(), Model.Steps[i])) }
             <button type="button" class="btn rep-add" data-rep-add>+ Add step</button>
         </div>
 
-        <div class="section-title"><h2>Gallery</h2><p class="muted small">Images at the end: the first is wide, the next two are half width.</p></div>
-        <div class="rep" data-rep>
+        <div class="section-title"><h2>Gallery</h2><p class="muted small">Images at the end: the first is wide, the next two are half width. Any images after that are shown full width, one under another (case-study style).</p></div>
+        <div class="rep" data-rep data-rep-roles="Wide|Half width|Half width|Case study · full width">
             <template>@Html.Raw(Rows.ProjectImage("__i__", null))</template>
             @for (var i = 0; i < Model.Gallery.Count; i++) { @Html.Raw(Rows.ProjectImage(i.ToString(), Model.Gallery[i])) }
-            <button type="button" class="btn rep-add" data-rep-add>+ Add image</button>
+            <div class="rep-add-row">
+                <button type="button" class="btn rep-add" data-rep-add>+ Add image</button>
+                <button type="button" class="btn rep-add" data-rep-bulk>Upload many images…</button>
+                <input type="file" accept="image/*" multiple hidden data-rep-bulk-file />
+            </div>
         </div>
     </div></div>
 

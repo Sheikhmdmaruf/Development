@@ -51,6 +51,8 @@ export interface CaseStudy {
   duration?: string;
   tools?: string;
   team?: string;
+  /** "Result" row in the details panel (under Services). */
+  result?: string;
   metrics?: { label: string; value: string; cap: string; icon: MetricIcon }[];
   steps?: { title: string; body: string[] }[];
   gallery?: string[];

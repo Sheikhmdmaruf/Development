@@ -71,11 +71,12 @@ public class FieldTagHelper : TagHelper
             "number" => $"""<input type="number" id="{name}" name="{name}" value="{Ui.E(value)}"{cls} />""",
             "date" => $"""<input type="date" id="{name}" name="{name}" value="{(For.Model is DateTime d ? d.ToString("yyyy-MM-dd") : "")}"{cls} />""",
             "check" => $"""<label class="check"><input type="checkbox" name="{name}" value="true"{(For.Model is true ? " checked" : "")} /> {Ui.E(label)}</label><input type="hidden" name="{name}" value="false" />""",
+            "switch" => $"""<label class="switch-field"><input type="checkbox" role="switch" name="{name}" value="true"{(For.Model is true ? " checked" : "")} /><span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span><span><b>{Ui.E(label)}</b><span class="hint switch-hint"> — on: shown on the website · off: hidden</span></span></label><input type="hidden" name="{name}" value="false" />""",
             _ => $"""<input type="{(Kind == "url" ? "url" : Kind == "email" ? "email" : "text")}" id="{name}" name="{name}" value="{Ui.E(value)}"{cls}{extra} />""",
         };
 
         var errors = hasError ? $"""<span class="field-validation-error">{Ui.E(string.Join(" ", st!.Errors.Select(e => e.ErrorMessage)))}</span>""" : "";
-        var labelHtml = Kind == "check" ? "" : $"""<label for="{name}">{Ui.E(label)}{(Hint is null ? "" : $""" <span class="hint">— {Ui.E(Hint)}</span>""")}</label>""";
+        var labelHtml = Kind is "check" or "switch" ? "" : $"""<label for="{name}">{Ui.E(label)}{(Hint is null ? "" : $""" <span class="hint">— {Ui.E(Hint)}</span>""")}</label>""";
         output.Content.SetHtmlContent(labelHtml + control + errors);
     }
 }

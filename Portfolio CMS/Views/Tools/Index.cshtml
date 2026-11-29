@@ -18,7 +18,7 @@
                 {
                     <tr>
                         <td><div class="cell-flex"><partial name="_ToolLogo" model="(t, 36)" /><a class="title" href="/tools/edit/@t.Id">@t.Name</a></div></td>
-                        <td><partial name="_Status" model="t.IsPublished" /></td>
+                        <td><partial name="_Status" model="(t.Id, t.IsPublished)" /></td>
                         <td><partial name="_RowActions" model="(t.Id, t.IsPublished, t.Name)" /></td>
                     </tr>
                 }
@@ -34,7 +34,7 @@
                     <div class="card-body" style="align-items:center;text-align:center">
                         <a class="card-title" href="/tools/edit/@t.Id">@t.Name</a>
                     </div>
-                    <div class="card-foot"><partial name="_Status" model="t.IsPublished" /><partial name="_RowActions" model="(t.Id, t.IsPublished, t.Name)" /></div>
+                    <div class="card-foot"><partial name="_Status" model="(t.Id, t.IsPublished)" /><partial name="_RowActions" model="(t.Id, t.IsPublished, t.Name)" /></div>
                 </div>
             }
         </div>

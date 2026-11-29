@@ -19,7 +19,7 @@
                     <tr>
                         <td><div class="cell-flex"><span class="avatar" style="background:linear-gradient(135deg,@r.ColorA,@r.ColorB)"></span><div><a class="title" href="/reviews/edit/@r.Id">@r.Name</a><div class="sub">@r.Role · @r.Company</div></div></div></td>
                         <td class="hide-sm"><div class="sub">“@r.Quote”</div></td>
-                        <td><partial name="_Status" model="r.IsPublished" /></td>
+                        <td><partial name="_Status" model="(r.Id, r.IsPublished)" /></td>
                         <td><partial name="_RowActions" model="(r.Id, r.IsPublished, r.Name)" /></td>
                     </tr>
                 }
@@ -35,7 +35,7 @@
                         <p class="quote">“@r.Quote”</p>
                         <div class="cell-flex" style="margin-top:auto"><span class="avatar" style="background:linear-gradient(135deg,@r.ColorA,@r.ColorB)"></span><div><a class="card-title" href="/reviews/edit/@r.Id">@r.Name</a><div class="card-meta">@r.Role · @r.Company</div></div></div>
                     </div>
-                    <div class="card-foot"><partial name="_Status" model="r.IsPublished" /><partial name="_RowActions" model="(r.Id, r.IsPublished, r.Name)" /></div>
+                    <div class="card-foot"><partial name="_Status" model="(r.Id, r.IsPublished)" /><partial name="_RowActions" model="(r.Id, r.IsPublished, r.Name)" /></div>
                 </div>
             }
         </div>

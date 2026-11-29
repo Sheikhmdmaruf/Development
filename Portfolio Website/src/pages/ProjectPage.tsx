@@ -30,11 +30,16 @@ export default function ProjectPage() {
   ];
 
   // 01 Challenge, 02 Process, 03 Result
-  const steps = c.steps ?? [
+  const allSteps = c.steps ?? [
     { title: 'Challenge', body: [`${p.sum} The goal was a ${p.cat.toLowerCase()} design that is clear at first look and easy to use on every screen size.`] },
     { title: 'Process', body: ['I started with research and wireframes to plan the layout and flow, then moved to visual design in Figma with clear type, a consistent colour palette and reusable components.'] },
     { title: 'Result', body: [`A finished ${p.hl.toLowerCase()} design, ready for development. You can see all the screens on Dribbble.`] },
   ];
+  // The "Result" step is shown as a row in the details panel (under Services), not in the story list.
+  // Text comes from the CMS "Result" field, or else from a step titled "Result".
+  const resultStep = allSteps.find(s => s.title.trim().toLowerCase() === 'result');
+  const steps = allSteps.filter(s => s !== resultStep);
+  const result = c.result?.trim() || resultStep?.body.join(' ');
 
   const g = c.gallery ?? [];
   const art = { type: p.type, c1: p.c1, c2: p.c2, alt: p.t };
@@ -68,6 +73,12 @@ export default function ProjectPage() {
                   <a className="inline-link" href={p.url} target="_blank" rel="noopener">Dribbble</a>
                 </span>
               </div>
+              {result && (
+                <div className="detail-row is-text">
+                  <span className="detail-row-label">Result</span>
+                  <span className="detail-row-value">{result}</span>
+                </div>
+              )}
             </div>
           </div>
 
@@ -101,6 +112,15 @@ export default function ProjectPage() {
               <Media className="gallery-media is-half" src={g[2]} {...art} />
             </div>
           </div>
+
+          {/* Images after the first 3: full case-study presentation, stacked edge to edge at natural height */}
+          {g.length > 3 && (
+            <div className="case-stack">
+              {g.slice(3).map((src, n) => (
+                <img key={src + n} className="case-stack-image" src={src} alt={`${p.t} — screen ${n + 4}`} loading="lazy" />
+              ))}
+            </div>
+          )}
         </div>
       </section>
 

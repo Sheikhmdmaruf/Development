@@ -83,7 +83,11 @@ public abstract class CrudController<T>(CmsDbContext db) : Controller where T : 
         item.IsPublished = !item.IsPublished;
         item.UpdatedAt = DateTime.UtcNow;
         await Db.SaveChangesAsync();
-        TempData["ok"] = $"“{Describe(item)}” is now {(item.IsPublished ? "published" : "hidden")}.";
+        var message = $"“{Describe(item)}” is now {(item.IsPublished ? "published" : "hidden")}.";
+        // The on/off switch calls this with fetch and stays on the page.
+        if (Request.Headers.Accept.ToString().Contains("application/json"))
+            return Json(new { published = item.IsPublished, message });
+        TempData["ok"] = message;
         return RedirectToAction(nameof(Index));
     }
 

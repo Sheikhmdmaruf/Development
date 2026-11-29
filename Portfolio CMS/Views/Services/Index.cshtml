@@ -19,7 +19,7 @@
                     <tr>
                         <td><a class="title" href="/services/edit/@s.Id">@s.Title</a><div class="sub">@s.Summary</div></td>
                         <td class="hide-sm">@(string.IsNullOrEmpty(s.Price) ? "Custom quote" : s.Price)</td>
-                        <td><partial name="_Status" model="s.IsPublished" /></td>
+                        <td><partial name="_Status" model="(s.Id, s.IsPublished)" /></td>
                         <td><partial name="_RowActions" model="(s.Id, s.IsPublished, s.Title)" /></td>
                     </tr>
                 }
@@ -38,7 +38,7 @@
                         <div class="tags">@foreach (var t in s.Tags.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)) { <span>@t</span> }</div>
                         <span class="card-meta" style="margin-top:auto;font-weight:600;color:var(--text)">@(string.IsNullOrEmpty(s.Price) ? "Custom quote" : s.Price)</span>
                     </div>
-                    <div class="card-foot"><partial name="_Status" model="s.IsPublished" /><partial name="_RowActions" model="(s.Id, s.IsPublished, s.Title)" /></div>
+                    <div class="card-foot"><partial name="_Status" model="(s.Id, s.IsPublished)" /><partial name="_RowActions" model="(s.Id, s.IsPublished, s.Title)" /></div>
                 </div>
             }
         </div>

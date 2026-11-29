@@ -915,7 +915,8 @@
     const close = () => { t.classList.add('hide'); setTimeout(() => t.remove(), 250); };
     $('.toast-close', t).addEventListener('click', close);
     if (action) $('.toast-act', t).addEventListener('click', async () => { close(); try { await action.fn(); } catch (err) { toast(err.message, 'err'); } });
-    setTimeout(close, action ? 8000 : 4000);
+    const ms = action ? 8000 : kind === 'err' ? 7000 : 4000;
+    if (window.cmsToastTimer) window.cmsToastTimer(t, ms, close); else setTimeout(close, ms);
   }
 
   // ───────── global clicks & keys ─────────

@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using PortfolioCms.Data;
+using PortfolioCms.Infrastructure;
 using PortfolioCms.Models;
 
 namespace PortfolioCms.Controllers;
@@ -164,6 +165,10 @@ public class SettingsController(CmsDbContext db, IConfiguration config) : Contro
     {
         ViewBag.SiteKey = (await db.SiteSettings.FindAsync(Seeder.SiteKeySetting))?.Value;
         ViewBag.Origins = config.GetSection("Cms:AllowedOrigins").Get<string[]>() ?? [];
+        var (current, custom, hidden) = Palettes.Load(db);
+        ViewBag.Palette = current.Key;
+        ViewBag.CustomPalettes = custom;
+        ViewBag.HiddenPalettes = hidden;
         var order = Seeder.SettingKeys.Select(k => k.Key).ToList();
         var list = (await db.SiteSettings.AsNoTracking().Where(s => !s.Key.StartsWith("__")).ToListAsync())
             .Where(s => !Seeder.HeroKeys.Contains(s.Key)); // hero fields have their own page
@@ -178,6 +183,86 @@ public class SettingsController(CmsDbContext db, IConfiguration config) : Contro
         await db.SaveChangesAsync();
         TempData["ok"] = "Settings saved.";
         return RedirectToAction(nameof(Index));
+    }
+
+    /// <summary>Saves the CMS colour theme (Site settings → Color theme).</summary>
+    [HttpPost]
+    public async Task<IActionResult> Palette(string? palette)
+    {
+        var p = Palettes.Visible(Palettes.LoadCustom(db), Palettes.LoadHidden(db)).FirstOrDefault(x => x.Key == palette);
+        if (p is null) return BadRequest();
+        await UsePaletteAsync(p.Key);
+        await db.SaveChangesAsync();
+        TempData["ok"] = $"Color theme changed to {p.Name}. The website uses it too.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    /// <summary>Makes a new colour theme from a name and one colour, and switches to it.</summary>
+    [HttpPost]
+    public async Task<IActionResult> CreatePalette(string? name, string? color)
+    {
+        name = (name ?? "").Trim();
+        var custom = Palettes.LoadCustom(db);
+        if (name.Length is 0 or > 30) TempData["err"] = "Give the theme a name (up to 30 characters).";
+        else if (color is null || !Palettes.HexColor().IsMatch(color)) TempData["err"] = "Pick a colour for the theme.";
+        else if (custom.Count >= Palettes.MaxCustom) TempData["err"] = $"You can keep up to {Palettes.MaxCustom} custom themes. Delete one first.";
+        else
+        {
+            var theme = new Palettes.CustomTheme(Palettes.NewKey(), name, color.ToUpperInvariant());
+            custom.Add(theme);
+            Palettes.SaveCustom(db, custom);
+            await UsePaletteAsync(theme.Key);
+            await db.SaveChangesAsync();
+            TempData["ok"] = $"Theme “{name}” created and applied.";
+        }
+        return RedirectToAction(nameof(Index));
+    }
+
+    /// <summary>Deletes a theme. Custom themes are removed for good; built-in ones are hidden and can be restored.</summary>
+    [HttpPost]
+    public async Task<IActionResult> DeletePalette(string? key)
+    {
+        var (current, custom, hidden) = Palettes.Load(db);
+        var visible = Palettes.Visible(custom, hidden);
+        var theme = visible.FirstOrDefault(p => p.Key == key);
+        if (theme is null) return RedirectToAction(nameof(Index));
+        if (visible.Count <= 1)
+        {
+            TempData["err"] = "Keep at least one color theme.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        if (theme.Custom) { custom.RemoveAll(c => c.Key == key); Palettes.SaveCustom(db, custom); }
+        else { hidden.Add(theme.Key); Palettes.SaveHidden(db, hidden); }
+
+        // Deleting the theme in use switches to the first theme left.
+        var switched = "";
+        if (current.Key == key)
+        {
+            var next = visible.First(p => p.Key != key);
+            await UsePaletteAsync(next.Key);
+            switched = $" Now using {next.Name}.";
+        }
+        await db.SaveChangesAsync();
+        TempData["ok"] = $"Theme “{theme.Name}” deleted.{switched}";
+        return RedirectToAction(nameof(Index));
+    }
+
+    /// <summary>Brings back the built-in themes that were deleted.</summary>
+    [HttpPost]
+    public async Task<IActionResult> RestorePalettes()
+    {
+        Palettes.SaveHidden(db, []);
+        await db.SaveChangesAsync();
+        TempData["ok"] = "Built-in color themes restored.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    private async Task UsePaletteAsync(string key)
+    {
+        var s = await db.SiteSettings.FindAsync(Palettes.SettingKey);
+        if (s is null) { s = new SiteSetting { Key = Palettes.SettingKey, Label = "CMS colour theme" }; db.SiteSettings.Add(s); }
+        s.Value = key;
     }
 
     [HttpPost]

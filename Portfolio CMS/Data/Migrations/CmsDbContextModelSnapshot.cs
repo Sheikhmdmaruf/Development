@@ -522,6 +522,10 @@ namespace PortfolioCms.Data.Migrations
                     b.Property<bool>("IsPublished")
                         .HasColumnType("bit");
 
+                    b.Property<string>("Result")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
                     b.Property<string>("Role")
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");

@@ -57,11 +57,12 @@ public class ApiController(CmsDbContext db) : ControllerBase
         foreach (var p in projects)
         {
             var hasCase = p.Metrics.Count + p.Steps.Count + p.Gallery.Count > 0 ||
-                          new[] { p.Client, p.Role, p.Duration, p.Tools, p.Team }.Any(x => !string.IsNullOrWhiteSpace(x));
+                          new[] { p.Client, p.Role, p.Duration, p.Tools, p.Team, p.Result }.Any(x => !string.IsNullOrWhiteSpace(x));
             if (!hasCase) continue;
             cases[p.Slug!] = new
             {
                 client = Opt(p.Client), role = Opt(p.Role), duration = Opt(p.Duration), tools = Opt(p.Tools), team = Opt(p.Team),
+                result = Opt(p.Result),
                 metrics = p.Metrics.Count == 0 ? null : p.Metrics.OrderBy(m => m.SortOrder).Select(m => new { label = m.Label, value = m.Value, cap = m.Caption, icon = m.Icon }),
                 steps = p.Steps.Count == 0 ? null : p.Steps.OrderBy(s => s.SortOrder).Select(s => new { title = s.Title, body = Paragraphs(s.Body) }),
                 gallery = p.Gallery.Count == 0 ? null : p.Gallery.OrderBy(g => g.SortOrder).Select(g => Media(g.Url)),
@@ -79,8 +80,12 @@ public class ApiController(CmsDbContext db) : ControllerBase
         var articles = posts.Where(p => p.Blocks.Count > 0 || !string.IsNullOrWhiteSpace(p.ArticleSummary))
             .ToDictionary(p => p.Slug!, p => (object)new { sum = Opt(p.ArticleSummary), body = p.Blocks.OrderBy(b => b.SortOrder).Select(Block) });
 
+        // Colour theme chosen in Site settings: the website uses the same accent colours as the CMS.
+        var (palette, _, _) = PortfolioCms.Infrastructure.Palettes.Load(db);
+
         return Ok(new
         {
+            theme = new { key = palette.Key, dark = palette.Dark, light = palette.Light, deep = palette.Deep },
             // Uploaded images (e.g. the hero photo) are sent as full URLs.
             settings = settings.Where(s => s.Key != "contact_email").ToDictionary(s => s.Key, s => s.Value.StartsWith("/uploads/") ? Media(s.Value)! : s.Value),
             contactEmail = Opt(settings.FirstOrDefault(s => s.Key == "contact_email")?.Value),

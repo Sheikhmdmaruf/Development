@@ -18,7 +18,7 @@
                 {
                     <tr>
                         <td><span class="pill accent">@f.Pill</span> <a class="title" href="/faq/edit/@f.Id">@f.Question</a><div class="sub">@f.Answer</div></td>
-                        <td><partial name="_Status" model="f.IsPublished" /></td>
+                        <td><partial name="_Status" model="(f.Id, f.IsPublished)" /></td>
                         <td><partial name="_RowActions" model="(f.Id, f.IsPublished, f.Question)" /></td>
                     </tr>
                 }
@@ -35,7 +35,7 @@
                         <a class="card-title" href="/faq/edit/@f.Id">@f.Question</a>
                         <p class="card-text">@f.Answer</p>
                     </div>
-                    <div class="card-foot"><partial name="_Status" model="f.IsPublished" /><partial name="_RowActions" model="(f.Id, f.IsPublished, f.Question)" /></div>
+                    <div class="card-foot"><partial name="_Status" model="(f.Id, f.IsPublished)" /><partial name="_RowActions" model="(f.Id, f.IsPublished, f.Question)" /></div>
                 </div>
             }
         </div>

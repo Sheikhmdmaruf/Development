@@ -26,7 +26,7 @@
                     <tr>
                         <td><div class="cell-flex"><partial name="_SocialIcon" model="(s, 36)" /><div><a class="title" href="/social/edit/@s.Id">@s.Name</a><div class="sub">@s.Url</div></div></div></td>
                         <td class="hide-sm"><span class="pill">@Where(s)</span></td>
-                        <td><partial name="_Status" model="s.IsPublished" /></td>
+                        <td><partial name="_Status" model="(s.Id, s.IsPublished)" /></td>
                         <td><partial name="_RowActions" model="(s.Id, s.IsPublished, s.Name)" /></td>
                     </tr>
                 }
@@ -44,7 +44,7 @@
                         <span class="card-meta" style="max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">@s.Url</span>
                         <span class="pill" style="margin-top:4px">@Where(s)</span>
                     </div>
-                    <div class="card-foot"><partial name="_Status" model="s.IsPublished" /><partial name="_RowActions" model="(s.Id, s.IsPublished, s.Name)" /></div>
+                    <div class="card-foot"><partial name="_Status" model="(s.Id, s.IsPublished)" /><partial name="_RowActions" model="(s.Id, s.IsPublished, s.Name)" /></div>
                 </div>
             }
         </div>

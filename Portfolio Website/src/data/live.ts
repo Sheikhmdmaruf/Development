@@ -18,7 +18,33 @@ const KEY = import.meta.env.VITE_SITE_KEY as string | undefined;
 
 export const isConnected = Boolean(API && KEY);
 
+/** Colour theme chosen in the CMS (Site settings → Color theme). dark/light are the accent for each mode, deep is for gradients. */
+interface Theme { key: string; dark: string; light: string; deep: string }
+
+const THEME_CACHE = 'cms-site-theme';
+const isHex = (v: unknown): v is string => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
+
+/** Sets the website's brand colours from the CMS theme. Kept in this browser too, so it still applies if the CMS can't be reached. */
+function applyTheme(theme: Theme | undefined | null) {
+  if (!theme || !isHex(theme.dark) || !isHex(theme.light) || !isHex(theme.deep)) return;
+  const { dark, light, deep } = theme;
+  let el = document.getElementById('cms-theme') as HTMLStyleElement | null;
+  if (!el) { el = document.createElement('style'); el.id = 'cms-theme'; document.head.appendChild(el); }
+  el.textContent =
+    `html:root{--brand:${dark};--success:${dark};--brand-subtle:color-mix(in srgb,${dark} 14%,#0A0A0A);` +
+    `--brand-border:color-mix(in srgb,${dark} 25%,transparent);--brand-a:${dark};--brand-b:${deep}}` +
+    `html:root[data-theme="light"]{--brand:${light};--success:${light};--brand-subtle:color-mix(in srgb,${light} 12%,#FFFFFF);` +
+    `--brand-border:color-mix(in srgb,${light} 25%,transparent)}`;
+  try { localStorage.setItem(THEME_CACHE, JSON.stringify(theme)); } catch { /* private mode */ }
+}
+
+// Use the last known theme straight away (the fresh one replaces it once the CMS answers).
+if (isConnected) {
+  try { applyTheme(JSON.parse(localStorage.getItem(THEME_CACHE) ?? 'null')); } catch { /* ignore */ }
+}
+
 interface LivePayload {
+  theme?: Theme;
   settings: Record<string, string>;
   contactEmail?: string;
   tools: string[];
@@ -64,6 +90,7 @@ export async function loadLiveContent(timeoutMs = 3500): Promise<void> {
     const res = await fetch(`${API}/api/v1/content?key=${encodeURIComponent(KEY!)}`, { signal: ctrl.signal });
     if (!res.ok) throw new Error(`Content API ${res.status}`);
     const data = (await res.json()) as LivePayload;
+    applyTheme(data.theme);
     replaceArray(PROJECTS, data.projects);
     replaceArray(SERVICES, data.services);
     replaceArray(REVIEWS, data.reviews);

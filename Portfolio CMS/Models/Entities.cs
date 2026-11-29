@@ -8,7 +8,7 @@ public abstract class Orderable
 {
     public int Id { get; set; }
     [Display(Name = "Sort order")] public int SortOrder { get; set; }
-    [Display(Name = "Published")] public bool IsPublished { get; set; } = true;
+    [Display(Name = "Publish")] public bool IsPublished { get; set; } = true;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 }
 
@@ -36,6 +36,8 @@ public class Project : Orderable
     [StringLength(80)] public string? Duration { get; set; }
     [StringLength(200)] public string? Tools { get; set; }
     [StringLength(200)] public string? Team { get; set; }
+    /// <summary>Shown as the "Result" row in the project page's details panel (under Services).</summary>
+    [StringLength(1000)] public string? Result { get; set; }
 
     public List<ProjectMetric> Metrics { get; set; } = new();
     public List<ProjectStep> Steps { get; set; } = new();

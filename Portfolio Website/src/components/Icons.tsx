@@ -45,6 +45,7 @@ export const Moon = (p: P) => <Svg size={15} {...p}><path d="M20 14.5A8 8 0 0 1 
 export const Sun = (p: P) => <Svg size={15} {...p}><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></Svg>;
 export const Search = (p: P) => <Svg {...p}><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></Svg>;
 export const Menu = (p: P) => <Svg size={18} strokeLinecap="round" {...p}><path d="M4 7h16M4 12h16M4 17h16" /></Svg>;
+export const Close = ({ size = 18, ...p }: P) => <Svg size={size} strokeWidth={2} {...p}><path d="M6 6l12 12M18 6 6 18" /></Svg>;
 export const ArrowUp = (p: P) => <Svg {...p}><path d="M12 19V5M6 11l6-6 6 6" /></Svg>;
 export const Sparkle = ({ size = 14 }: P) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="var(--brand)"><path d="M12 2l2 8 8 2-8 2-2 8-2-8-8-2 8-2z" /></svg>

@@ -6,6 +6,94 @@
 }
 <div class="head"><div><div class="crumb">Site</div><h1>Site settings</h1></div></div>
 
+@{
+    var customPalettes = (List<Palettes.CustomTheme>)ViewBag.CustomPalettes;
+    var hiddenPalettes = (HashSet<string>)ViewBag.HiddenPalettes;
+    var palettes = Palettes.Visible(customPalettes, hiddenPalettes);
+    var currentPalette = (string)ViewBag.Palette;
+    var canAdd = customPalettes.Count < Palettes.MaxCustom;
+    var canDelete = palettes.Count > 1; // always keep one theme
+}
+<div class="panel" style="margin-bottom:16px">
+    <div class="panel-head"><h2>Color theme</h2><span class="muted small">Colours for this CMS and your website. Works in light and dark mode.</span></div>
+    <div class="panel-body">
+        <form asp-antiforgery="true" method="post" action="/settings/palette" data-palette-form>
+            <div class="palettes" role="radiogroup" aria-label="Color theme">
+                @foreach (var p in palettes)
+                {
+                    <label class="palette-opt">
+                        <input type="radio" name="palette" value="@p.Key" checked="@(p.Key == currentPalette)" />
+                        <span class="palette-sw" aria-hidden="true"><i style="background:@p.Dark"></i><i style="background:@p.Deep"></i><i style="background:@p.Light"></i></span>
+                        <span class="palette-name"><span class="palette-label">@p.Name@if (p.Custom) { <small>Custom</small> }</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span>
+                        @if (canDelete)
+                        {
+                            <button type="submit" class="palette-del" form="del-@p.Key" title="Delete theme" aria-label="Delete theme @p.Name"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+                        }
+                    </label>
+                }
+                @if (canAdd)
+                {
+                    <button type="button" class="palette-opt palette-new" data-palette-new aria-expanded="false" aria-controls="newPalette">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                        <span>New theme</span>
+                    </button>
+                }
+            </div>
+            <noscript><button class="btn primary" style="margin-top:12px">Save color theme</button></noscript>
+        </form>
+
+        @if (canAdd)
+        {
+            <form asp-antiforgery="true" method="post" action="/settings/createpalette" class="palette-create" id="newPalette" data-palette-create hidden>
+                <h3>Create a new theme</h3>
+                <p class="muted small">Pick one colour. The CMS makes a brighter shade for dark mode and a deeper one for light mode, so text stays easy to read.</p>
+                <div class="palette-create-row">
+                    <div class="f">
+                        <label for="paletteName">Name</label>
+                        <input type="text" id="paletteName" name="name" maxlength="30" placeholder="e.g. Ocean" required />
+                    </div>
+                    <div class="f">
+                        <label for="paletteColor">Colour</label>
+                        <div class="palette-color">
+                            <input type="color" id="paletteColor" name="color" value="#22C1EE" data-palette-color />
+                            <code data-palette-hex>#22C1EE</code>
+                        </div>
+                    </div>
+                    <div class="f">
+                        <label>Preview</label>
+                        <span class="palette-sw palette-preview" data-palette-preview aria-hidden="true"><i></i><i></i><i></i></span>
+                    </div>
+                </div>
+                <div class="actions" style="justify-content:flex-start;margin-top:14px">
+                    <button class="btn primary">Create and apply</button>
+                    <button type="button" class="btn" data-palette-cancel>Cancel</button>
+                </div>
+            </form>
+        }
+        else
+        {
+            <p class="muted small" style="margin-top:12px">You have @Palettes.MaxCustom custom themes, the most you can keep. Delete one to make another.</p>
+        }
+        @if (hiddenPalettes.Count > 0)
+        {
+            <form asp-antiforgery="true" method="post" action="/settings/restorepalettes" class="palette-restore">
+                <span class="muted small">@hiddenPalettes.Count built-in theme@(hiddenPalettes.Count == 1 ? "" : "s") deleted.</span>
+                <button class="btn sm">Restore built-in themes</button>
+            </form>
+        }
+    </div>
+</div>
+@foreach (var p in palettes)
+{
+    <form asp-antiforgery="true" method="post" action="/settings/deletepalette" id="del-@p.Key" hidden
+          data-confirm data-kind="Color theme" data-name="@p.Name" data-sub="@(p.Custom ? "Custom theme" : "Built-in theme")"
+          data-confirm-text="@(p.Custom
+              ? "This theme will be removed for good. If you are using it, the CMS and website switch to the first theme left."
+              : "This built-in theme will be removed from the list. You can bring it back with “Restore built-in themes”. If you are using it, the CMS and website switch to the first theme left.")">
+        <input type="hidden" name="key" value="@p.Key" />
+    </form>
+}
+
 <form method="post">
     <div class="panel"><div class="panel-head"><h2>Texts &amp; links</h2><span class="muted small">Leave a box empty to use the website's built-in text.</span></div>
     <div class="panel-body form-grid">
