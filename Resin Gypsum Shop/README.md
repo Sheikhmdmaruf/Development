@@ -25,3 +25,8 @@ Phone, email and social links are in the footer of `index.html`.
 
 ## Grid
 Same grid system as amble.framer.media: 12 columns, 16px gap, no max width. Side margin 36px on desktop (1200px+), 20px on tablet (810-1199px), 16px on phone. Every section uses the same left and right edges as the top menu bar. Add `?grid` to the end of the page address to see the columns.
+
+## Photos
+The photos in `images/` are free stock photos from Pexels (pexels.com), used under the Pexels License (free for commercial use, no credit required). Each file is named by its Pexels photo id, so `images/7256634.jpg` is https://www.pexels.com/photo/7256634/.
+
+These photos show other makers' work. Before you start selling, replace them with photos of your own pieces: save your photo into `images/` and change the `img` and `gallery` ids in `PRODUCTS` in `script.js`.
