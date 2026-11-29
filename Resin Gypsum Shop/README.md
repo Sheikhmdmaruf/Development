@@ -22,3 +22,6 @@ In `script.js`:
 - `PRODUCTS`: names, prices, descriptions and details
 
 Phone, email and social links are in the footer of `index.html`.
+
+## Grid
+Every section uses one 12-column grid (16px gap, max width 1440px) with the same left and right edges as the top menu bar. Add `?grid` to the end of the page address to see the columns.

@@ -593,6 +593,7 @@ document.addEventListener("DOMContentLoaded", () => {
   window.__closeMenu = closeMenu;
 
   $("#year").textContent = new Date().getFullYear();
+  if (/[?&]grid/.test(location.search)) document.body.insertAdjacentHTML("beforeend", `<div class="grid-guide" aria-hidden="true">${"<i></i>".repeat(12)}</div>`);
   $$(".tile, .pcard, .mosaic__img, .spec, .studio, .band").forEach(el => el.classList.add("reveal"));
   observe();
 });
