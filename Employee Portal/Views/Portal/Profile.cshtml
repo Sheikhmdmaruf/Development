@@ -9,17 +9,22 @@
     <div>
         <div class="panel"><div class="panel-head"><h2>Photo</h2></div>
             <div class="panel-body photo-box">
-                <partial name="_EmpAvatar" model="(e.FullName, e.PhotoUrl, true)" />
-                <div style="display:flex;flex-direction:column;gap:8px">
-                    <form asp-antiforgery="true" method="post" action="/photo" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:8px">
-                        <input type="file" name="photo" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" required aria-label="Choose a photo" />
-                        <button class="btn sm primary" style="align-self:flex-start">Upload photo</button>
+                <button type="button" class="photo-pick-av" data-photo-preview title="Change photo" aria-label="Change photo" onclick="document.getElementById('photo-input').click()"><partial name="_EmpAvatar" model="(e.FullName, e.PhotoUrl, true)" /></button>
+                <div style="display:flex;flex-direction:column;gap:8px;min-width:0;flex:1">
+                    <form asp-antiforgery="true" method="post" action="/photo" enctype="multipart/form-data" data-photo-form style="display:flex;flex-direction:column;gap:8px">
+                        <input type="file" id="photo-input" name="photo" accept="image/*,.jfif" hidden />
+                        <button type="button" class="btn sm primary" style="align-self:flex-start" data-photo-pick onclick="document.getElementById('photo-input').click()">@(string.IsNullOrEmpty(e.PhotoUrl) ? "Add photo" : "Change photo")</button>
+                        <div class="actions" style="justify-content:flex-start" data-photo-actions hidden>
+                            <button type="submit" class="btn sm primary" data-photo-save>Save photo</button>
+                            <button type="button" class="btn sm" data-photo-cancel>Cancel</button>
+                        </div>
+                        <span class="readonly-note" data-photo-msg aria-live="polite"></span>
                     </form>
                     @if (!string.IsNullOrEmpty(e.PhotoUrl))
                     {
                         <form asp-antiforgery="true" method="post" action="/removephoto" class="inline"><button class="btn sm">Remove photo</button></form>
                     }
-                    <span class="readonly-note">JPG, PNG or WebP, up to 5 MB. A clear face photo works best.</span>
+                    <span class="readonly-note">Any photo from your phone or computer. It's cropped to a square automatically — a clear face photo works best.</span>
                 </div>
             </div>
         </div>
@@ -59,3 +64,5 @@
         </form>
     </div>
 </div>
+
+<script src="~/js/photo.js" asp-append-version="true"></script>

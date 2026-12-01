@@ -169,7 +169,7 @@ public class PortalController(CmsDbContext db, IWebHostEnvironment env, IConfigu
         return RedirectToAction(nameof(Profile));
     }
 
-    [HttpPost, RequestSizeLimit(6 * 1024 * 1024)]
+    [HttpPost, RequestSizeLimit(16 * 1024 * 1024), RequestFormLimits(MultipartBodyLengthLimit = 16 * 1024 * 1024)]
     public async Task<IActionResult> Photo(IFormFile? photo)
     {
         var (url, error) = await PortalSite.SavePhotoAsync(photo, Me.Id, CmsRoot);

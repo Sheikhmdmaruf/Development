@@ -34,7 +34,7 @@ employee together with this portal's address. They log in with their **Employee 
 |---|---|
 | Home `/` | Greeting, leave left this year, last salary, lunch this month, new letters, open tasks; book or skip today's lunch |
 | My tasks `/tasks` | Their tasks as a board. Open one to change its status, tick off checklist items and comment / ask questions. Only their own tasks — a task given to someone else disappears at once. New comments or changes from the office show a count in the menu |
-| My profile `/profile` | Upload / remove their photo (JPG, PNG, WebP up to 5 MB); update mobile, email, date of birth, blood group, address, emergency contact. Job, salary and bank / bKash account are read-only (the office changes those) |
+| My profile `/profile` | Add, change or remove their photo — any photo from a phone or computer: it is previewed at once, cropped to a square and shrunk to 640 × 640 in the browser before upload (about 100–200 KB); update mobile, email, date of birth, blood group, address, emergency contact. Job, salary and bank / bKash account are read-only (the office changes those) |
 | Leave `/leave` | See the yearly balance, apply for leave (overlapping applications are refused), cancel an application that is still waiting, see the office's decision and note |
 | Salary `/salary` | Every month's salary with bonus and deductions, paid / not paid, and their payslip (Print → Save as PDF) |
 | Lunch `/lunch` | Month calendar: book or skip lunch for future days; today until the booking time set on the CMS Lunch meals page (default 11:00) |
@@ -47,7 +47,7 @@ employee together with this portal's address. They log in with their **Employee 
 - Employees only ever see their **own** tasks, payslips, letters and leave (anything else answers *Not found*).
 - Every page checks that the employee is still active with access on and that their password wasn't reset — otherwise they are logged out.
 - Passwords are hashed (ASP.NET Core Identity's password hasher). Login is rate-limited (10 tries per 5 minutes per IP).
-- Photo uploads check the real file type (JPG / PNG / WebP), not just the file name.
+- Photo uploads check the real file type (JPG / PNG / WebP), not just the file name. The browser shrinks photos first (`wwwroot/js/photo.js`); without JavaScript the server still accepts originals up to 15 MB.
 
 ## How it shares code and files with the CMS
 

@@ -23,10 +23,10 @@ public static class PortalSite
             : env.WebRootFileProvider;
 
     // ── Profile photos ──
-    public const long MaxPhotoBytes = 5 * 1024 * 1024;
+    public const long MaxPhotoBytes = 15 * 1024 * 1024; // the browser normally shrinks photos to ~100 KB first (js/photo.js)
     static readonly Dictionary<string, byte[][]> Signatures = new()
     {
-        [".jpg"] = [[0xFF, 0xD8, 0xFF]], [".jpeg"] = [[0xFF, 0xD8, 0xFF]],
+        [".jpg"] = [[0xFF, 0xD8, 0xFF]], [".jpeg"] = [[0xFF, 0xD8, 0xFF]], [".jfif"] = [[0xFF, 0xD8, 0xFF]],
         [".png"] = [[0x89, 0x50, 0x4E, 0x47]],
         [".webp"] = [[0x52, 0x49, 0x46, 0x46]],
     };
@@ -35,7 +35,7 @@ public static class PortalSite
     public static async Task<(string? Url, string? Error)> SavePhotoAsync(IFormFile? file, int employeeId, string cmsWebRoot)
     {
         if (file is null || file.Length == 0) return (null, "Choose a photo first.");
-        if (file.Length > MaxPhotoBytes) return (null, "The photo must be 5 MB or smaller.");
+        if (file.Length > MaxPhotoBytes) return (null, "The photo must be 15 MB or smaller.");
         var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
         if (!Signatures.TryGetValue(ext, out var sigs)) return (null, "Use a JPG, PNG or WebP photo.");
         var head = new byte[12];
@@ -44,7 +44,7 @@ public static class PortalSite
             return (null, "That file isn't a real JPG, PNG or WebP image.");
         var folder = Path.Combine(cmsWebRoot, "uploads", "staff");
         Directory.CreateDirectory(folder);
-        var name = $"{employeeId}-{Guid.NewGuid():N}{ext}";
+        var name = $"{employeeId}-{Guid.NewGuid():N}{(ext == ".jfif" ? ".jpg" : ext)}";
         await using (var outStream = File.Create(Path.Combine(folder, name))) await file.CopyToAsync(outStream);
         return ($"/uploads/staff/{name}", null);
     }
