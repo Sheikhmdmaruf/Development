@@ -1,0 +1,75 @@
+@model List<LeaveRequest>
+@{
+    var me = (Employee)ViewBag.Me;
+    ViewData["Title"] = "Leave";
+    var used = (int)ViewBag.Used;
+    var left = me.LeaveDaysPerYear - used;
+    var pct = me.LeaveDaysPerYear == 0 ? 100 : Math.Min(100, used * 100 / me.LeaveDaysPerYear);
+    var today = DateTime.Today.ToString("yyyy-MM-dd");
+    string Pill(string s) => s switch { "approved" => "ok", "rejected" => "bad", _ => "warn" };
+}
+<div class="head"><div><div class="crumb">Employee platform</div><h1>Leave</h1></div></div>
+
+<div class="profile-grid">
+    <div>
+        <div class="panel"><div class="panel-head"><h2>Balance @DateTime.Today.Year</h2></div>
+            <div class="panel-body">
+                <div style="display:flex;justify-content:space-between;align-items:baseline"><span><b style="font-size:26px">@(left < 0 ? 0 : left)</b> <span class="muted">days left</span></span><span class="muted small">@used of @me.LeaveDaysPerYear used</span></div>
+                <div class="bar@(left < 0 ? " over" : "")"><i style="width:@pct%"></i></div>
+                @if (left < 0) { <p class="small" style="color:var(--danger);margin-top:8px">You've used @(-left) day@(left == -1 ? "" : "s") more than your yearly paid leave.</p> }
+                <p class="muted small" style="margin-top:8px">Counts approved paid leave. Unpaid leave isn't counted.</p>
+            </div>
+        </div>
+
+        <form asp-antiforgery="true" method="post" action="/portal/applyleave" class="panel" id="apply">
+            <div class="panel-head"><h2>Apply for leave</h2></div>
+            <div class="panel-body form-grid">
+                <div class="f"><label for="type">Type</label><select id="type" name="type">@Html.Raw(Ui.Options(Hr.LeaveTypes, "casual"))</select></div>
+                <div class="f s6"><label for="from">First day</label><input type="date" id="from" name="from" value="@today" required /></div>
+                <div class="f s6"><label for="to">Last day</label><input type="date" id="to" name="to" value="@today" required /></div>
+                <div class="f"><label for="reason">Reason</label><textarea id="reason" name="reason" rows="3" maxlength="1000" required placeholder="e.g. Fever, family wedding…"></textarea></div>
+                <div class="f" style="flex-direction:row;justify-content:space-between;align-items:center"><span class="muted small" data-days>1 day</span><button class="btn primary">Send application</button></div>
+            </div>
+        </form>
+    </div>
+
+    <div>
+        <div class="panel"><div class="panel-head"><h2>My applications</h2><span class="muted small">@Model.Count total</span></div>
+            @if (Model.Count == 0) { <div class="empty">You haven't applied for leave yet.</div> }
+            else
+            {
+                <div class="table-wrap"><table class="table">
+                    <thead><tr><th>Dates</th><th>Type</th><th class="hide-sm">Reason</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var l in Model)
+                    {
+                        <tr>
+                            <td style="white-space:nowrap"><b>@l.From.ToString("d MMM yyyy")</b>@if (l.Days > 1) { <span> – @l.To.ToString("d MMM")</span> }<div class="sub">@l.Days day@(l.Days == 1 ? "" : "s")</div></td>
+                            <td>@Hr.LeaveName(l.Type)</td>
+                            <td class="hide-sm"><div class="sub" title="@l.Reason">@l.Reason</div>@if (!string.IsNullOrEmpty(l.DecisionNote)) { <div class="sub"><b>Office:</b> @l.DecisionNote</div> }</td>
+                            <td><span class="pill @Pill(l.Status)">@(l.Status == "pending" ? "Waiting" : char.ToUpper(l.Status[0]) + l.Status[1..])</span></td>
+                            <td>@if (l.Status == "pending")
+                                {
+                                    <form asp-antiforgery="true" method="post" action="/portal/cancelleave/@l.Id" class="inline" data-confirm="Your application for @l.From.ToString("d MMM")@(l.Days > 1 ? " – " + l.To.ToString("d MMM") : "") will be withdrawn." data-confirm-title="Cancel this application?" data-confirm-ok="Cancel application" data-danger>
+                                        <button class="btn sm">Cancel</button>
+                                    </form>
+                                }</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table></div>
+            }
+        </div>
+    </div>
+</div>
+<script>
+(function () {
+    var f = document.getElementById('from'), t = document.getElementById('to'), d = document.querySelector('[data-days]');
+    function upd() {
+        t.min = f.value; if (t.value < f.value) t.value = f.value;
+        var n = Math.round((new Date(t.value) - new Date(f.value)) / 864e5) + 1;
+        d.textContent = isNaN(n) ? '' : n + ' day' + (n === 1 ? '' : 's');
+    }
+    f.addEventListener('change', upd); t.addEventListener('change', upd); upd();
+})();
+</script>

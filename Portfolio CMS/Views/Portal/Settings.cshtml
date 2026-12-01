@@ -1,0 +1,58 @@
+@model Employee
+@{
+    ViewData["Title"] = "Settings";
+    var first = Model.PortalMustChangePassword;
+}
+<div class="head"><div><div class="crumb">Employee platform</div><h1>@(first ? "Choose your password" : "Settings")</h1></div></div>
+
+@if (first)
+{
+    <div class="locked-banner">You logged in with a temporary password from the office. Choose your own password to continue.</div>
+}
+
+<div class="grid2" style="align-items:start">
+    <form asp-antiforgery="true" method="post" action="/portal/password" class="panel">
+        <div class="panel-head"><h2>@(first ? "New password" : "Change password")</h2></div>
+        <div class="panel-body form-grid">
+            <div class="f"><label for="cur">@(first ? "Temporary password" : "Current password")</label><input type="password" id="cur" name="currentPassword" required autocomplete="current-password" /></div>
+            <div class="f"><label for="np">New password <span class="hint">— at least 8 characters</span></label><input type="password" id="np" name="newPassword" required minlength="8" autocomplete="new-password" /></div>
+            <div class="f"><label for="cp">Type the new password again</label><input type="password" id="cp" name="confirmPassword" required minlength="8" autocomplete="new-password" /></div>
+            <div class="f" style="align-items:flex-end"><button class="btn primary">@(first ? "Save and continue" : "Change password")</button></div>
+        </div>
+    </form>
+
+    @if (!first)
+    {
+        <div style="display:flex;flex-direction:column;gap:16px">
+            <form asp-antiforgery="true" method="post" action="/portal/lunchsetting" class="panel">
+                <div class="panel-head"><h2>Office lunch</h2></div>
+                <div class="panel-body" style="display:flex;flex-direction:column;gap:12px">
+                    <label class="check"><input type="checkbox" name="lunch" value="true" @(Model.LunchEnabled ? "checked" : "") /> I take lunch at the office</label>
+                    <input type="hidden" name="lunch" value="false" />
+                    <span class="muted small">When this is off, you won't be put on the daily lunch sheet.</span>
+                    <button class="btn" style="align-self:flex-start">Save</button>
+                </div>
+            </form>
+
+            <div class="panel">
+                <div class="panel-head"><h2>Appearance</h2></div>
+                <div class="panel-body" style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+                    <span class="muted small">Light or dark mode (saved on this device).</span>
+                    <button type="button" class="btn" data-theme-toggle>Switch light / dark</button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-head"><h2>Security</h2></div>
+                <div class="panel-body" style="display:flex;flex-direction:column;gap:10px">
+                    <span class="muted small">Last login: @(Model.PortalLastLoginAt?.ToLocalTime().ToString("d MMM yyyy, h:mm tt") ?? "—")</span>
+                    <span class="muted small">Logged in on a shared or lost phone? Log out everywhere else. You stay logged in here.</span>
+                    <form asp-antiforgery="true" method="post" action="/portal/logouteverywhere" class="inline" data-confirm="Every other phone or computer where you're logged in will be logged out." data-confirm-title="Log out other devices?" data-confirm-ok="Log out others">
+                        <button class="btn">Log out on other devices</button>
+                    </form>
+                    <span class="muted small">Forgot your password? The office can reset it for you.</span>
+                </div>
+            </div>
+        </div>
+    }
+</div>

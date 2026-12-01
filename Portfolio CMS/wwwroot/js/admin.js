@@ -286,11 +286,11 @@
   });
 
   // ── Light / dark theme (remembered in this browser) ──
-  document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
+  document.querySelectorAll('[data-theme-toggle]').forEach(b => b.addEventListener('click', () => {
     const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
     document.documentElement.dataset.theme = next;
     try { localStorage.setItem('cms-theme', next); } catch { }
-  });
+  }));
 
   // ── Colour theme (Site settings): recolour the CMS at once, then save it ──
   document.querySelector('[data-palette-form]')?.addEventListener('change', e => {

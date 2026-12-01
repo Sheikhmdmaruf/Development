@@ -48,7 +48,7 @@ else
                     <td><div class="cell-flex"><partial name="_EmpAvatar" model="(e.FullName, e.PhotoUrl, false)" /><div><a class="title" href="/employees/profile/@e.Id">@e.FullName</a><div class="sub">@e.Designation</div></div></div></td>
                     <td><a class="title" href="/letters/details/@l.Id">@l.Subject</a></td>
                     <td><span class="pill @(tone == "good" ? "ok" : tone == "bad" ? "bad" : "")">@Hr.LetterName(l.Kind)</span></td>
-                    <td style="white-space:nowrap">@l.IssuedOn.ToString("d MMM yyyy")</td>
+                    <td style="white-space:nowrap">@l.IssuedOn.ToString("d MMM yyyy")@if (l.ReadAt is DateTime r) { <div class="sub">Read @r.ToLocalTime().ToString("d MMM")</div> }</td>
                     <td>@if (l.EmailedAt is DateTime sent) { <span class="pill ok">Sent @sent.ToLocalTime().ToString("d MMM")</span> } else if (l.EmailError != null) { <span class="pill bad" title="@l.EmailError">Failed</span> } else { <span class="muted small">Not sent</span> }</td>
                     <td><div class="actions">
                         <a class="btn sm" href="/letters/details/@l.Id">Open</a>

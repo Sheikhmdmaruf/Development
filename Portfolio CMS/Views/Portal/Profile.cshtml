@@ -1,0 +1,61 @@
+@model Employee
+@{
+    ViewData["Title"] = "My profile";
+    var e = Model;
+}
+<div class="head"><div><div class="crumb">Employee platform</div><h1>My profile</h1><p class="muted" style="margin-top:6px">Keep your contact details up to date. Job and salary details are managed by the office.</p></div></div>
+
+<div class="profile-grid">
+    <div>
+        <div class="panel"><div class="panel-head"><h2>Photo</h2></div>
+            <div class="panel-body photo-box">
+                <partial name="_EmpAvatar" model="(e.FullName, e.PhotoUrl, true)" />
+                <div style="display:flex;flex-direction:column;gap:8px">
+                    <form asp-antiforgery="true" method="post" action="/portal/photo" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:8px">
+                        <input type="file" name="photo" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" required aria-label="Choose a photo" />
+                        <button class="btn sm primary" style="align-self:flex-start">Upload photo</button>
+                    </form>
+                    @if (!string.IsNullOrEmpty(e.PhotoUrl))
+                    {
+                        <form asp-antiforgery="true" method="post" action="/portal/removephoto" class="inline"><button class="btn sm">Remove photo</button></form>
+                    }
+                    <span class="readonly-note">JPG, PNG or WebP, up to 5 MB. A clear face photo works best.</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel"><div class="panel-head"><h2>Job details</h2><span class="readonly-note">Set by the office</span></div>
+            <div class="panel-body">
+                <dl class="kv tight">
+                    <dt>Name</dt><dd>@e.FullName</dd>
+                    <dt>Employee ID</dt><dd>@(string.IsNullOrEmpty(e.Code) ? "—" : e.Code)</dd>
+                    <dt>Designation</dt><dd>@(string.IsNullOrEmpty(e.Designation) ? "—" : e.Designation)</dd>
+                    <dt>Department</dt><dd>@(string.IsNullOrEmpty(e.Department) ? "—" : e.Department)</dd>
+                    <dt>Joined</dt><dd>@e.JoinDate.ToString("d MMMM yyyy")</dd>
+                    <dt>Basic salary</dt><dd>@Hr.Money(e.BasicSalary)</dd>
+                    <dt>Allowance</dt><dd>@Hr.Money(e.Allowance)</dd>
+                    <dt>Salary paid to</dt><dd>@(string.IsNullOrEmpty(e.PaymentAccount) ? "—" : e.PaymentAccount)</dd>
+                    <dt>Leave per year</dt><dd>@e.LeaveDaysPerYear days</dd>
+                </dl>
+                <p class="readonly-note" style="margin-top:12px">Something wrong here (name, bank / bKash account…)? Ask the office to change it.</p>
+            </div>
+        </div>
+    </div>
+
+    <div>
+        <form asp-antiforgery="true" method="post" action="/portal/profile" class="panel">
+            <div class="panel-head"><h2>My contact details</h2>@if (e.SelfUpdatedAt is DateTime u) { <span class="muted small">Last updated @u.ToLocalTime().ToString("d MMM yyyy")</span> }</div>
+            <div class="panel-body form-grid">
+                <div class="f s6"><label for="Phone">Mobile number</label><input type="text" id="Phone" name="Phone" value="@e.Phone" maxlength="40" autocomplete="tel" placeholder="01XXXXXXXXX" /></div>
+                <div class="f s6"><label for="Email">Email <span class="hint">— you can log in with it, and letters are sent here</span></label><input type="email" id="Email" name="Email" value="@e.Email" maxlength="200" autocomplete="email" /></div>
+                <div class="f s6"><label for="BirthDate">Date of birth</label><input type="date" id="BirthDate" name="BirthDate" value="@(e.BirthDate?.ToString("yyyy-MM-dd"))" /></div>
+                <div class="f s6"><label for="BloodGroup">Blood group</label>
+                    <select id="BloodGroup" name="BloodGroup">@Html.Raw(Ui.Options(PortfolioCms.Controllers.PortalController.BloodGroups.Select(b => (b, b == "" ? "Not set" : b)), e.BloodGroup))</select>
+                </div>
+                <div class="f"><label for="Address">Present address</label><textarea id="Address" name="Address" rows="2" maxlength="300">@e.Address</textarea></div>
+                <div class="f"><label for="EmergencyContact">Emergency contact <span class="hint">— name, relation and phone</span></label><input type="text" id="EmergencyContact" name="EmergencyContact" value="@e.EmergencyContact" maxlength="200" placeholder="e.g. Karim Uddin (father) 01XXXXXXXXX" /></div>
+                <div class="f" style="align-items:flex-end"><button class="btn primary">Save my details</button></div>
+            </div>
+        </form>
+    </div>
+</div>

@@ -28,6 +28,24 @@ From the dashboard you manage everything on the website:
 | Lunch meals | Spreadsheet-style month sheet (employees × days, arrow keys move). Fridays and days on leave are shaded. **Mark everyone for today** in one click. Set the price per meal the employee pays (0 = free lunch) — it is taken from salary |
 | Letters | Appreciation, congratulations, promotion, salary increment, warning, show-cause and disciplinary-action letters from ready templates (`{name}`, `{designation}`, `{company}`, `{date}`… fill in automatically). Printable letter with your letterhead, and email it to the employee through Inbox → Mail settings (a copy goes to Sent) |
 
+### Employee platform — `/portal` (e.g. http://localhost:5180/portal)
+
+Employees log in with their **Employee ID or email** and a password. It is a separate login: employees can never open the admin dashboard, and only ever see their own records.
+
+**Give someone access:** Employees → open the profile → *Employee platform* → **Give access**. A temporary password is shown once; give it to the employee. They must choose their own password at first login. **Reset password** makes a new temporary one; **Turn off access** (or setting the employee to *Former*) logs them out at once.
+
+| Employee page | What the employee can do |
+|---|---|
+| Home | Greeting, leave left this year, last salary, lunch this month, new letters; book or skip today's lunch |
+| My profile | Upload / remove their photo (JPG, PNG, WebP up to 5 MB); update mobile, email, date of birth, blood group, address, emergency contact. Job, salary and bank / bKash account are read-only (the office changes those) |
+| Leave | See the yearly balance, apply for leave (overlapping applications are refused), cancel an application that is still waiting, see the office's decision and note |
+| Salary | Every month's salary with bonus and deductions, paid / not paid, and their payslip (Print → Save as PDF) |
+| Lunch | Month calendar: book or skip lunch for future days; today until the booking time set on the admin Lunch meals page (default 11:00) |
+| Letters | Read letters from the office (you see *Read by employee* on the admin side) and print them |
+| Settings | Change password, turn office lunch on / off, light / dark mode, log out on other devices |
+
+The admin side shows **Applied online** on leave applications, **Details last updated by …** on the profile, and **Read** on letters.
+
 You can hide or publish items, and change their order. Changes appear on the website the next time a page loads.
 
 ## Run it

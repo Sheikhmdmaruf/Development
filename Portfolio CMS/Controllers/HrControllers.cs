@@ -96,6 +96,8 @@ public class EmployeesController(CmsDbContext db) : Controller
         if (!ModelState.IsValid) return View("Edit", model);
         model.Id = 0;
         model.CreatedAt = model.UpdatedAt = DateTime.UtcNow;
+        (model.PortalEnabled, model.PortalPasswordHash, model.PortalStamp, model.PortalMustChangePassword, model.PortalLastLoginAt, model.SelfUpdatedAt) =
+            (false, null, null, false, null, null);
         db.Employees.Add(model);
         await db.SaveChangesAsync();
         TempData["ok"] = $"Employee “{model.FullName}” added.";
@@ -118,7 +120,12 @@ public class EmployeesController(CmsDbContext db) : Controller
         if (e is null) return NotFound();
         model.CreatedAt = e.CreatedAt;
         model.UpdatedAt = DateTime.UtcNow;
+        // Platform login fields are only changed by the access buttons, never by this form.
+        (model.PortalEnabled, model.PortalPasswordHash, model.PortalStamp, model.PortalMustChangePassword, model.PortalLastLoginAt, model.SelfUpdatedAt) =
+            (e.PortalEnabled, e.PortalPasswordHash, e.PortalStamp, e.PortalMustChangePassword, e.PortalLastLoginAt, e.SelfUpdatedAt);
         db.Entry(e).CurrentValues.SetValues(model);
+        // Someone who left can't keep logging in.
+        if (e.Status == "left" && e.PortalEnabled) { e.PortalEnabled = false; e.PortalStamp = Guid.NewGuid().ToString("N"); }
         await db.SaveChangesAsync();
         TempData["ok"] = $"Profile of “{e.FullName}” saved.";
         return RedirectToAction(nameof(Profile), new { id });
@@ -135,6 +142,42 @@ public class EmployeesController(CmsDbContext db) : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    /// <summary>Gives Employee-platform access (or resets the password): makes a temporary password that is shown to you once.</summary>
+    [HttpPost]
+    public async Task<IActionResult> PortalAccess(int id)
+    {
+        var e = await db.Employees.FindAsync(id);
+        if (e is null) return NotFound();
+        if (e.Status != "active") { TempData["err"] = "Only active employees can use the Employee platform."; return RedirectToAction(nameof(Profile), new { id }); }
+        if (string.IsNullOrWhiteSpace(e.Code) && string.IsNullOrWhiteSpace(e.Email))
+        {
+            TempData["err"] = "Give this employee an Employee ID or an email first — they log in with it.";
+            return RedirectToAction(nameof(Profile), new { id });
+        }
+        var temp = Portal.TempPassword();
+        e.PortalPasswordHash = Portal.Hash(e, temp);
+        e.PortalEnabled = true;
+        e.PortalMustChangePassword = true;
+        e.PortalStamp = Guid.NewGuid().ToString("N"); // logs out any old session
+        await db.SaveChangesAsync();
+        TempData["portalPw"] = temp;
+        TempData["ok"] = $"{e.FullName} can now log in to the Employee platform.";
+        return RedirectToAction(nameof(Profile), new { id });
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> PortalOff(int id)
+    {
+        var e = await db.Employees.FindAsync(id);
+        if (e is null) return NotFound();
+        e.PortalEnabled = false;
+        e.PortalPasswordHash = null;
+        e.PortalStamp = Guid.NewGuid().ToString("N");
+        await db.SaveChangesAsync();
+        TempData["ok"] = $"{e.FullName} can no longer log in to the Employee platform (logged out everywhere).";
+        return RedirectToAction(nameof(Profile), new { id });
+    }
+
     async Task ValidateAsync(Employee m)
     {
         m.FullName = m.FullName.Trim();
@@ -148,6 +191,9 @@ public class EmployeesController(CmsDbContext db) : Controller
         if (m.LeaveDaysPerYear is < 0 or > 365) ModelState.AddModelError(nameof(Employee.LeaveDaysPerYear), "Use a number from 0 to 365.");
         if (m.Code.Length > 0 && await db.Employees.AnyAsync(e => e.Code == m.Code && e.Id != m.Id))
             ModelState.AddModelError(nameof(Employee.Code), $"The ID “{m.Code}” is already used by another employee.");
+        // Email is also a login name on the Employee platform, so it must be unique.
+        if (m.Email.Length > 0 && await db.Employees.AnyAsync(e => e.Email == m.Email && e.Id != m.Id))
+            ModelState.AddModelError(nameof(Employee.Email), "Another employee already uses this email.");
     }
 }
 
@@ -402,6 +448,12 @@ public class MealsController(CmsDbContext db) : Controller
         });
     }
 
+    public override async Task OnActionExecutionAsync(Microsoft.AspNetCore.Mvc.Filters.ActionExecutingContext ctx, Microsoft.AspNetCore.Mvc.Filters.ActionExecutionDelegate next)
+    {
+        ViewBag.Cutoff = (await Portal.LunchCutoffAsync(db)).ToString(@"hh\:mm");
+        await next();
+    }
+
     /// <summary>Saves the whole month sheet. Inputs are named m[{employeeId}_{day}].</summary>
     [HttpPost, RequestFormLimits(ValueCountLimit = 20000)]
     public async Task<IActionResult> Save(string? month, Dictionary<string, string> m)
@@ -442,12 +494,14 @@ public class MealsController(CmsDbContext db) : Controller
     }
 
     [HttpPost]
-    public async Task<IActionResult> Rate(decimal rate, string? month)
+    public async Task<IActionResult> Rate(decimal rate, string? cutoff, string? month)
     {
         if (rate < 0) TempData["err"] = "The price can't be negative.";
         else
         {
             await Hr.SetAsync(db, Hr.MealRateKey, Hr.Num(rate), "Lunch price per meal (employee pays)");
+            if (TimeSpan.TryParseExact(cutoff, @"hh\:mm", System.Globalization.CultureInfo.InvariantCulture, out var c))
+                await Hr.SetAsync(db, Portal.LunchCutoffKey, c.ToString(@"hh\:mm"), "Employees can change today's lunch until");
             await db.SaveChangesAsync();
             TempData["ok"] = rate == 0 ? "Lunch is now free (nothing is taken from salary)." : $"Employees now pay {Hr.Money(rate)} per lunch. Click “Prepare payroll” on the Salary page to refresh unpaid salaries.";
         }

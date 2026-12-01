@@ -1,0 +1,36 @@
+@inject PortfolioCms.Data.CmsDbContext Db
+@{
+    Layout = null;
+    var company = ViewBag.Company as string ?? "Our Company";
+    var (palette, customPalettes, _) = Palettes.Load(Db);
+}
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-palette="@palette.Key">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Log in · @company · Employee platform</title>
+    <script>try{var t=localStorage.getItem('cms-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+    @if (customPalettes.Count > 0) { <style>@Html.Raw(Palettes.Css(customPalettes))</style> }
+</head>
+<body>
+    <div class="auth"><div class="panel">
+        <div class="brand" style="padding:0"><i>@(company.Length > 0 ? company[..1].ToUpperInvariant() : "E")</i><div>@company<small>Employee platform</small></div></div>
+        <h1>Welcome back</h1>
+        <p class="muted">Log in to see your salary, leave, lunch and letters, and keep your details up to date.</p>
+        <form method="post" action="/portal/login">
+            @Html.AntiForgeryToken()
+            @if (ViewBag.Error is string e) { <div class="flash err" style="margin:0">@e</div> }
+            <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+            <div class="f"><label for="u">Employee ID or email</label><input id="u" type="text" name="userName" value="@ViewBag.UserName" required autofocus autocomplete="username" placeholder="e.g. EMP-001" /></div>
+            <div class="f"><label for="p">Password</label><input id="p" type="password" name="password" required autocomplete="current-password" /></div>
+            <button class="btn primary" style="justify-content:center">Log in</button>
+        </form>
+        <p class="muted small">First time? Use the temporary password the office gave you — you'll choose your own right after.</p>
+    </div></div>
+</body>
+</html>

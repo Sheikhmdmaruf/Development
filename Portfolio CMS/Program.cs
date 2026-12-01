@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc;
@@ -8,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using PortfolioCms.Data;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddRouting(o => o.LowercaseUrls = true);
 
 builder.Services.AddDbContext<CmsDbContext>(o =>
     o.UseSqlServer(builder.Configuration.GetConnectionString("Cms")));
@@ -25,12 +27,38 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         o.SlidingExpiration = true;
         o.Cookie.HttpOnly = true;
         o.Cookie.SameSite = SameSiteMode.Lax;
+    })
+    // Employee platform (/portal): its own login cookie. Admin pages never read it (see LoginConvention).
+    .AddCookie(PortfolioCms.Infrastructure.Portal.Scheme, o =>
+    {
+        o.LoginPath = "/portal/login";
+        o.LogoutPath = "/portal/logout";
+        o.AccessDeniedPath = "/portal/login";
+        o.ExpireTimeSpan = TimeSpan.FromDays(14);
+        o.SlidingExpiration = true;
+        o.Cookie.Name = ".PortfolioCms.Employee";
+        o.Cookie.HttpOnly = true;
+        o.Cookie.SameSite = SameSiteMode.Lax;
+        // Each request: the employee must still be active with access on, and the password must not have been reset since login.
+        o.Events.OnValidatePrincipal = async ctx =>
+        {
+            var id = int.TryParse(ctx.Principal?.FindFirst(PortfolioCms.Infrastructure.Portal.IdClaim)?.Value, out var i) ? i : 0;
+            var stamp = ctx.Principal?.FindFirst(PortfolioCms.Infrastructure.Portal.StampClaim)?.Value;
+            var db = ctx.HttpContext.RequestServices.GetRequiredService<CmsDbContext>();
+            var ok = await db.Employees.AnyAsync(e => e.Id == id && e.PortalEnabled && e.Status == "active" && e.PortalStamp == stamp);
+            if (!ok)
+            {
+                ctx.RejectPrincipal();
+                await ctx.HttpContext.SignOutAsync(PortfolioCms.Infrastructure.Portal.Scheme);
+            }
+        };
     });
 
-// Every dashboard page needs a login; every form is protected against CSRF.
+// Every dashboard page needs the admin login (Employee platform pages need the employee login);
+// every form is protected against CSRF.
 builder.Services.AddControllersWithViews(o =>
 {
-    o.Filters.Add(new AuthorizeFilter());
+    o.Conventions.Add(new PortfolioCms.Infrastructure.LoginConvention());
     o.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
     o.ModelMetadataDetailsProviders.Add(new KeepEmptyStrings());
     o.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;

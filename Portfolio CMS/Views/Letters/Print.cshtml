@@ -18,7 +18,7 @@
     </style>
 </head>
 <body>
-    <div class="bar"><a href="/letters/details/@Model.Id">Back</a><button onclick="print()">Print / Save PDF</button></div>
-    <partial name="_Paper" model="Model" />
+    <div class="bar"><a href="@(ViewBag.Back as string ?? "/letters/details/" + Model.Id)">Back</a><button onclick="print()">Print / Save PDF</button></div>
+    <partial name="~/Views/Letters/_Paper.cshtml" model="Model" />
 </body>
 </html>

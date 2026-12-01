@@ -1,0 +1,42 @@
+@model List<SalaryPayment>
+@{
+    var me = (Employee)ViewBag.Me;
+    ViewData["Title"] = "Salary";
+    var year = DateTime.Today.Year;
+    var thisYear = Model.Where(s => s.Month.Year == year && s.Status == "paid").ToList();
+}
+<div class="head"><div><div class="crumb">Employee platform</div><h1>Salary</h1></div></div>
+
+<div class="hr-kpis">
+    <div class="panel kpi"><div class="kpi-top">Monthly salary</div><div class="kpi-val">@Hr.Money(me.BasicSalary + me.Allowance)</div><div class="kpi-cap">Basic <b>@Hr.Money(me.BasicSalary)</b> + allowance <b>@Hr.Money(me.Allowance)</b></div></div>
+    <div class="panel kpi"><div class="kpi-top">Received in @year</div><div class="kpi-val">@Hr.Money(thisYear.Sum(s => s.Net))</div><div class="kpi-cap"><b>@thisYear.Count</b> month@(thisYear.Count == 1 ? "" : "s") paid</div></div>
+    <div class="panel kpi"><div class="kpi-top">Bonus in @year</div><div class="kpi-val">@Hr.Money(Model.Where(s => s.Month.Year == year).Sum(s => s.Bonus))</div><div class="kpi-cap">Paid to: <b>@(string.IsNullOrEmpty(me.PaymentAccount) ? "not set" : me.PaymentAccount)</b></div></div>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="panel empty">No salary records yet. They appear here when the office prepares the monthly payroll.</div>
+}
+else
+{
+    <div class="panel table-wrap">
+        <table class="table">
+            <thead><tr><th>Month</th><th class="money hide-sm">Basic + allowance</th><th class="money hide-sm">Bonus</th><th class="money hide-sm">Deductions</th><th class="money">Net pay</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var s in Model)
+            {
+                <tr>
+                    <td><b>@s.Month.ToString("MMMM yyyy")</b>@if (!string.IsNullOrEmpty(s.Note)) { <div class="sub">@s.Note</div> }</td>
+                    <td class="money hide-sm">@Hr.Money(s.Basic + s.Allowance)</td>
+                    <td class="money hide-sm">@Hr.Money(s.Bonus)</td>
+                    <td class="money hide-sm">@Hr.Money(s.Deduction + s.MealDeduction)<div class="sub" style="text-align:right">incl. lunch @Hr.Money(s.MealDeduction)</div></td>
+                    <td class="money net">@Hr.Money(s.Net)</td>
+                    <td>@if (s.Status == "paid") { <span class="pill ok">Paid @s.PaidOn?.ToString("d MMM")</span> } else { <span class="pill warn">Not paid yet</span> }</td>
+                    <td><div class="actions"><a class="btn sm" href="/portal/payslip/@s.Id" target="_blank">Payslip</a></div></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <p class="muted small" style="margin-top:12px">Open a payslip and choose Print → Save as PDF to keep a copy. Questions about your salary? Ask the office.</p>
+}

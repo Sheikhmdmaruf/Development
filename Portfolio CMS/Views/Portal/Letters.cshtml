@@ -1,0 +1,28 @@
+@model List<EmployeeLetter>
+@{ ViewData["Title"] = "Letters"; }
+<div class="head"><div><div class="crumb">Employee platform</div><h1>Letters <span class="muted" style="font-weight:400">· @Model.Count</span></h1><p class="muted" style="margin-top:6px">Official letters from the office: appreciation, congratulations, notices and warnings.</p></div></div>
+
+@if (Model.Count == 0)
+{
+    <div class="panel empty">No letters yet.</div>
+}
+else
+{
+    <div class="panel table-wrap">
+        <table class="table">
+            <thead><tr><th>Letter</th><th>Kind</th><th>Date</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var l in Model)
+            {
+                var tone = Hr.LetterTone(l.Kind);
+                <tr>
+                    <td><a class="title" href="/portal/letter/@l.Id" style="@(l.ReadAt == null ? "" : "font-weight:500")">@l.Subject</a>@if (l.ReadAt == null) { <span class="pill accent" style="margin-left:8px">New</span> }</td>
+                    <td><span class="pill @(tone == "good" ? "ok" : tone == "bad" ? "bad" : "")">@Hr.LetterName(l.Kind)</span></td>
+                    <td style="white-space:nowrap">@l.IssuedOn.ToString("d MMM yyyy")</td>
+                    <td><div class="actions"><a class="btn sm" href="/portal/letter/@l.Id">Read</a></div></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

@@ -70,7 +70,7 @@ else
                 <tr>
                     <td><div class="cell-flex"><partial name="_EmpAvatar" model="(e.FullName, e.PhotoUrl, false)" /><div><a class="title" href="/employees/profile/@e.Id">@e.FullName</a><div class="sub">@used / @allowed days used this year</div></div></div></td>
                     <td style="white-space:nowrap"><b>@l.From.ToString("d MMM yyyy")</b>@if (l.Days > 1) { <span> – @l.To.ToString("d MMM")</span> }<div class="sub">@l.Days day@(l.Days == 1 ? "" : "s")</div></td>
-                    <td>@Hr.LeaveName(l.Type)</td>
+                    <td>@Hr.LeaveName(l.Type)@if (l.AppliedByEmployee) { <div class="sub">Applied online</div> }</td>
                     <td class="hide-sm"><div class="sub" title="@l.Reason">@(string.IsNullOrEmpty(l.Reason) ? "—" : l.Reason)</div>@if (!string.IsNullOrEmpty(l.DecisionNote)) { <div class="sub">Note: @l.DecisionNote</div> }</td>
                     <td><span class="pill @Pill(l.Status)">@(l.Status == "pending" ? "Waiting" : char.ToUpper(l.Status[0]) + l.Status[1..])</span></td>
                     <td>

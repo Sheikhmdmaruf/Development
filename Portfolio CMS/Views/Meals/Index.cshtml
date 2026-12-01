@@ -27,9 +27,9 @@
     <div class="panel kpi"><div class="kpi-top">Meals this month</div><div class="kpi-val" data-grand>@total</div><div class="kpi-cap">@Model.Employees.Count employee@(Model.Employees.Count == 1 ? "" : "s") on the sheet</div></div>
     <div class="panel kpi"><div class="kpi-top">Employees pay</div><div class="kpi-val" data-grand-cost>@Hr.Money(total * Model.Rate)</div><div class="kpi-cap">Taken from salary</div></div>
     <form asp-antiforgery="true" method="post" action="/meals/rate?month=@Hr.MonthKey(m)" class="panel kpi">
-        <div class="kpi-top"><label for="rate" style="font-weight:500;color:inherit">Price per meal (employee pays)</label></div>
-        <div style="display:flex;gap:8px"><input id="rate" type="number" name="rate" min="0" step="any" value="@Hr.Num(Model.Rate)" style="width:120px" /><button class="btn">Save</button></div>
-        <div class="kpi-cap">Set 0 if lunch is free</div>
+        <div class="kpi-top"><label for="rate" style="font-weight:500;color:inherit">Price per meal (employee pays) · Booking closes</label></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="rate" type="number" name="rate" min="0" step="any" value="@Hr.Num(Model.Rate)" style="width:100px" aria-label="Price per meal" /><input type="time" name="cutoff" value="@ViewBag.Cutoff" style="width:auto" aria-label="Employees can change today's lunch until" title="Employees can change today's lunch on the Employee platform until this time" /><button class="btn">Save</button></div>
+        <div class="kpi-cap">0 = free lunch · time = last change for today on the Employee platform</div>
     </form>
 </div>
 

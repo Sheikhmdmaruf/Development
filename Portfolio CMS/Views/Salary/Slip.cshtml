@@ -42,7 +42,7 @@
     </style>
 </head>
 <body>
-    <div class="bar"><a href="/salary?month=@Hr.MonthKey(Model.Month)">Back</a><button onclick="print()">Print / Save PDF</button></div>
+    <div class="bar"><a href="@(ViewBag.Back as string ?? "/salary?month=" + Hr.MonthKey(Model.Month))">Back</a><button onclick="print()">Print / Save PDF</button></div>
     <div class="slip">
         <div class="lh">
             <div><b>@company</b>@if (!string.IsNullOrWhiteSpace(address)) { <span>@address</span> }</div>

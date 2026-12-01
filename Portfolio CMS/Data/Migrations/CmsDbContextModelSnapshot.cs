@@ -169,6 +169,11 @@ namespace PortfolioCms.Data.Migrations
                     b.Property<DateTime?>("BirthDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("BloodGroup")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
+
                     b.Property<string>("Code")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -230,6 +235,25 @@ namespace PortfolioCms.Data.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<bool>("PortalEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("PortalLastLoginAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("PortalMustChangePassword")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("PortalPasswordHash")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PortalStamp")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<DateTime?>("SelfUpdatedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(10)
@@ -276,6 +300,9 @@ namespace PortfolioCms.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime?>("ReadAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Subject")
                         .IsRequired()
@@ -378,6 +405,9 @@ namespace PortfolioCms.Data.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("AppliedByEmployee")
+                        .HasColumnType("bit");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");

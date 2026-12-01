@@ -352,8 +352,21 @@ public class Employee
     [StringLength(2000)] public string Notes { get; set; } = "";
     /// <summary>active or left.</summary>
     [StringLength(10)] public string Status { get; set; } = "active";
+    [StringLength(5), Display(Name = "Blood group")] public string BloodGroup { get; set; } = "";
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+
+    // ── Employee platform (/portal) ── never bound from admin forms; see EmployeesController.Edit.
+    /// <summary>The employee may log in to the Employee platform.</summary>
+    public bool PortalEnabled { get; set; }
+    public string? PortalPasswordHash { get; set; }
+    /// <summary>Changes when the password is reset or access is turned off, which logs out every open session.</summary>
+    [StringLength(40)] public string? PortalStamp { get; set; }
+    /// <summary>True after the admin sets a temporary password: the employee must choose their own first.</summary>
+    public bool PortalMustChangePassword { get; set; }
+    public DateTime? PortalLastLoginAt { get; set; }
+    /// <summary>When the employee last changed their own details on the platform.</summary>
+    public DateTime? SelfUpdatedAt { get; set; }
 
     public List<SalaryPayment> Salaries { get; set; } = [];
     public List<LeaveRequest> Leaves { get; set; } = [];
@@ -399,6 +412,8 @@ public class LeaveRequest
     /// <summary>pending, approved or rejected.</summary>
     [StringLength(10)] public string Status { get; set; } = "pending";
     [StringLength(500)] public string DecisionNote { get; set; } = "";
+    /// <summary>Applied by the employee on the Employee platform (not typed in by the admin).</summary>
+    public bool AppliedByEmployee { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? DecidedAt { get; set; }
 
@@ -427,5 +442,7 @@ public class EmployeeLetter
     public DateTime IssuedOn { get; set; } = DateTime.Today;
     public DateTime? EmailedAt { get; set; }
     [StringLength(1000)] public string? EmailError { get; set; }
+    /// <summary>When the employee first opened it on the Employee platform.</summary>
+    public DateTime? ReadAt { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }

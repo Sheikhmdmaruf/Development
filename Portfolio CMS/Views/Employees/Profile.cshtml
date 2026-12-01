@@ -41,6 +41,7 @@
                     <dt>Email</dt><dd>@if (string.IsNullOrEmpty(e.Email)) { <span class="muted">—</span> } else { <a href="mailto:@e.Email">@e.Email</a> }</dd>
                     <dt>Phone</dt><dd>@if (string.IsNullOrEmpty(e.Phone)) { <span class="muted">—</span> } else { <a href="tel:@e.Phone">@e.Phone</a> }</dd>
                     <dt>Date of birth</dt><dd>@(e.BirthDate?.ToString("d MMM yyyy") ?? "—")</dd>
+                    <dt>Blood group</dt><dd>@(string.IsNullOrEmpty(e.BloodGroup) ? "—" : e.BloodGroup)</dd>
                     <dt>Address</dt><dd>@(string.IsNullOrEmpty(e.Address) ? "—" : e.Address)</dd>
                     <dt>Emergency</dt><dd>@(string.IsNullOrEmpty(e.EmergencyContact) ? "—" : e.EmergencyContact)</dd>
                     <dt>Basic salary</dt><dd>@Hr.Money(e.BasicSalary)</dd>
@@ -49,6 +50,39 @@
                     <dt>Office lunch</dt><dd>@(e.LunchEnabled ? "Yes" : "No")</dd>
                 </dl>
                 @if (!string.IsNullOrWhiteSpace(e.Notes)) { <div class="section-title" style="margin-top:16px;padding-top:14px"><div class="label">Private notes</div></div><p class="notes">@e.Notes</p> }
+            </div>
+        </div>
+
+        <div class="panel"><div class="panel-head"><h2>Employee platform</h2>@if (e.PortalEnabled) { <span class="pill ok">Access on</span> } else { <span class="pill">No access</span> }</div>
+            <div class="panel-body" style="display:flex;flex-direction:column;gap:10px">
+                @if (TempData["portalPw"] is string pw)
+                {
+                    <div class="portal-pw">
+                        <div class="muted small">Give these to @e.FullName.Split(' ')[0] — the password is shown only once:</div>
+                        <dl class="kv tight" style="margin-top:8px">
+                            <dt>Website</dt><dd><code>@($"{Context.Request.Scheme}://{Context.Request.Host}/portal")</code></dd>
+                            <dt>Log in with</dt><dd><code>@(string.IsNullOrEmpty(e.Code) ? e.Email : e.Code)</code></dd>
+                            <dt>Temporary password</dt><dd><code style="font-size:15px;font-weight:700">@pw</code></dd>
+                        </dl>
+                        <div class="muted small" style="margin-top:8px">They must choose their own password the first time they log in.</div>
+                    </div>
+                }
+                @if (e.PortalEnabled)
+                {
+                    <span class="muted small">Logs in with <b>@(string.Join(" or ", new[] { e.Code, e.Email }.Where(x => !string.IsNullOrEmpty(x))))</b> at <code>/portal</code>.</span>
+                    <span class="muted small">Last login: @(e.PortalLastLoginAt?.ToLocalTime().ToString("d MMM yyyy, HH:mm") ?? "never")@(e.PortalMustChangePassword ? " · hasn't set own password yet" : "")</span>
+                    <div class="actions" style="justify-content:flex-start">
+                        <form asp-antiforgery="true" method="post" action="/employees/portalaccess/@e.Id" class="inline" data-confirm="A new temporary password will be made and their current password stops working. They'll be logged out." data-confirm-title="Reset password?" data-confirm-ok="Reset password"><button class="btn sm">Reset password</button></form>
+                        <form asp-antiforgery="true" method="post" action="/employees/portaloff/@e.Id" class="inline" data-confirm="@e.FullName won't be able to log in to the Employee platform, and is logged out now." data-confirm-title="Turn off access?" data-confirm-ok="Turn off" data-danger><button class="btn sm danger">Turn off access</button></form>
+                    </div>
+                }
+                else if (e.Status == "active")
+                {
+                    <span class="muted small">Let @e.FullName.Split(' ')[0] log in to see salary and payslips, apply for leave, book lunch, read letters and update their own contact details.</span>
+                    <form asp-antiforgery="true" method="post" action="/employees/portalaccess/@e.Id" class="inline"><button class="btn sm primary">Give access</button></form>
+                }
+                else { <span class="muted small">Former employees can't log in.</span> }
+                @if (e.SelfUpdatedAt is DateTime su) { <span class="muted small">Details last updated by @e.FullName.Split(' ')[0]: @su.ToLocalTime().ToString("d MMM yyyy, HH:mm")</span> }
             </div>
         </div>
 
@@ -127,7 +161,7 @@
                         <tr>
                             <td><a class="title" href="/letters/details/@l.Id">@l.Subject</a></td>
                             <td><span class="pill @(tone == "good" ? "ok" : tone == "bad" ? "bad" : "")">@Hr.LetterName(l.Kind)</span></td>
-                            <td>@l.IssuedOn.ToString("d MMM yyyy")@if (l.EmailedAt != null) { <div class="sub">Emailed</div> }</td>
+                            <td>@l.IssuedOn.ToString("d MMM yyyy")@if (l.ReadAt != null) { <div class="sub">Read by employee</div> } else if (l.EmailedAt != null) { <div class="sub">Emailed</div> }</td>
                             <td><div class="actions"><a class="btn sm" href="/letters/details/@l.Id">Open</a></div></td>
                         </tr>
                     }

@@ -1,0 +1,14 @@
+@model EmployeeLetter
+@{
+    ViewData["Title"] = Model.Subject;
+    var tone = Hr.LetterTone(Model.Kind);
+}
+<div class="head">
+    <div>
+        <div class="crumb"><a href="/portal/letters">Letters</a> /</div>
+        <h1>@Model.Subject</h1>
+        <div style="margin-top:8px"><span class="pill @(tone == "good" ? "ok" : tone == "bad" ? "bad" : "")">@Hr.LetterName(Model.Kind)</span></div>
+    </div>
+    <div class="actions"><a class="btn" href="/portal/letterprint/@Model.Id" target="_blank">Print / Save PDF</a></div>
+</div>
+<partial name="~/Views/Letters/_Paper.cshtml" model="Model" />
