@@ -70,7 +70,7 @@ else
                     <td class="money"><input form="@f" type="number" name="allowance" min="0" step="any" value="@N(x.Allowance)" aria-label="Allowance" /></td>
                     <td class="money"><input form="@f" type="number" name="bonus" min="0" step="any" value="@N(x.Bonus)" aria-label="Bonus" /></td>
                     <td class="money"><input form="@f" type="number" name="deduction" min="0" step="any" value="@N(x.Deduction)" aria-label="Deduction" /></td>
-                    <td class="money"><input form="@f" type="number" name="mealDeduction" min="0" step="any" value="@N(x.MealDeduction)" aria-label="Lunch deduction" title="@x.MealCount meal(s)" /><div class="sub" style="text-align:right">@x.MealCount meal@(x.MealCount == 1 ? "" : "s")</div></td>
+                    <td class="money"><input form="@f" type="number" name="mealDeduction" min="0" step="any" value="@N(x.MealDeduction)" aria-label="Lunch deduction" /></td>
                     <td class="money net">@Hr.Money(x.Net)</td>
                     <td><input form="@f" type="text" name="note" maxlength="300" value="@x.Note" placeholder="e.g. Eid bonus" aria-label="Note" /></td>
                     <td>
