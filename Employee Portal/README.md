@@ -33,7 +33,7 @@ employee together with this portal's address. They log in with their **Employee 
 | Page | What the employee can do |
 |---|---|
 | Home `/` | Greeting, leave left this year, last salary, lunch this month, new letters, open tasks; book or skip today's lunch |
-| My tasks `/tasks` | Their tasks as a board. Open one to change its status, tick off checklist items, **upload and download files** (Word, PDF, PowerPoint, Excel, photos… up to 25 MB each; they can remove only files they uploaded) and comment / ask questions. Only their own tasks — a task given to someone else disappears at once. New comments or changes from the office show a count in the menu |
+| My tasks `/tasks` | Their tasks as a board. Open one to change its status, tick off checklist items, **upload, view and download files** (click a file to see it in the page — photos, PDF, Word, Excel, PowerPoint; up to 25 MB each; they can remove only files they uploaded) and comment / ask questions. Only their own tasks — a task given to someone else disappears at once. New comments or changes from the office show a count in the menu |
 | My profile `/profile` | Add, change or remove their photo — any photo from a phone or computer: it is previewed at once, cropped to a square and shrunk to 640 × 640 in the browser before upload (about 100–200 KB); update mobile, email, date of birth, blood group, address, emergency contact. Job, salary and bank / bKash account are read-only (the office changes those) |
 | Leave `/leave` | See the yearly balance, apply for leave (overlapping applications are refused), cancel an application that is still waiting, see the office's decision and note |
 | Salary `/salary` | Every month's salary with bonus and deductions, paid / not paid, and their payslip (Print → Save as PDF) |
@@ -52,7 +52,7 @@ employee together with this portal's address. They log in with their **Employee 
 ## How it shares code and files with the CMS
 
 - **Code:** `EmployeePortal.csproj` *links* (doesn't copy) the database model and company rules from the CMS folder —
-  `Models/Entities.cs`, `Data/CmsDbContext.cs`, `Infrastructure/Hr.cs`, `Tasks.cs`, `TaskFiles.cs`, `EmployeeAccounts.cs`, `Palettes.cs`, `FormTagHelpers.cs`.
+  `Models/Entities.cs`, `Data/CmsDbContext.cs`, `Infrastructure/Hr.cs`, `Tasks.cs`, `TaskFiles.cs`, `FilePreview.cs`, `EmployeeAccounts.cs`, `Palettes.cs`, `FormTagHelpers.cs`.
 - **Task files:** saved privately in the CMS's `App_Data/task-files` folder (setting `Portal:CmsDataRoot`, default `../Portfolio CMS/App_Data`), so a file uploaded in either app downloads from both. It is never a public folder.
   There is one copy of each, so both apps always agree. Database changes (migrations) are made only in the CMS.
 - **Files:** styles (`css/admin.css`, `hr.css`, `tasks.css`) and uploaded photos are served from the CMS's `wwwroot`

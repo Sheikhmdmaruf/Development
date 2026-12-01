@@ -1,0 +1,77 @@
+@model FilePreviewVm
+@* The inside of the file viewer (shown in a frame on the task page). The same file is in
+   ..\Employee Portal\Views\Portal\TaskPreview.cshtml — keep both in step.
+   The page's Content-Security-Policy (set by the controller) blocks every script. *@
+@{
+    Layout = null;
+    var f = Model.File;
+    var view = Model.FileUrl + "?view=true";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@f.FileName</title>
+    <style>
+        *{box-sizing:border-box}
+        html,body{margin:0;height:100%}
+        body{font:15px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#1b1b1b;background:#EDEBE6}
+        .pv-wrap{padding:24px 16px 40px}
+        .pv-paper{max-width:900px;margin:0 auto;background:#fff;border-radius:8px;box-shadow:0 6px 30px rgba(0,0,0,.12);padding:40px 48px}
+        .pv-wide .pv-paper{max-width:none}
+        .pv-img{height:100vh;display:flex;align-items:center;justify-content:center;background:#111;padding:12px;overflow:hidden}
+        .pv-img img{max-width:100%;max-height:calc(100vh - 24px);object-fit:contain;border-radius:4px}
+        .pv-pdf{width:100%;height:100%;border:0;display:block}
+        .pv-doc h1{font-size:26px;line-height:1.25;margin:0 0 14px}
+        .pv-doc h2{font-size:20px;margin:22px 0 10px}
+        .pv-doc h3{font-size:17px;margin:18px 0 8px}
+        .pv-doc p{margin:0 0 10px}
+        .pv-doc img,.pv-slide img{max-width:100%;height:auto;border-radius:4px;margin:6px 0}
+        .pv-doc ul{margin:0 0 12px;padding-left:24px}
+        table{border-collapse:collapse;font-size:13.5px;margin:8px 0 16px}
+        td,th{border:1px solid #d8d6d0;padding:6px 10px;vertical-align:top;text-align:left;white-space:pre-wrap}
+        .pv-grid th{background:#F3F2EE;color:#555;font-weight:600;position:sticky;top:0}
+        .pv-grid tbody th{position:static;text-align:right;color:#888}
+        .pv-scroll{overflow:auto;max-width:100%}
+        .pv-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+        .pv-tabs a{padding:5px 12px;border-radius:99px;background:#F3F2EE;color:#1b1b1b;text-decoration:none;font-size:13px;font-weight:600}
+        .pv-sheet h2{font-size:17px;margin:4px 0 8px}
+        .pv-sheet+.pv-sheet{margin-top:28px}
+        .pv-slides{display:flex;flex-direction:column;gap:18px}
+        .pv-slide{position:relative;border:1px solid #e2e0da;border-radius:10px;padding:28px 32px;aspect-ratio:16/9;overflow:auto;background:#fff}
+        .pv-slide h2{font-size:24px;margin:0 0 12px}
+        .pv-slide p{margin:0 0 6px}
+        .pv-slide-no{position:absolute;top:8px;right:12px;font-size:11px;color:#999;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+        .pv-slide-pics{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+        .pv-slide-pics img{max-height:220px;width:auto}
+        .pv-text{white-space:pre-wrap;word-break:break-word;font:13.5px/1.6 "JetBrains Mono",Consolas,monospace;margin:0}
+        .pv-note{color:#777;font-size:13px}
+        .pv-none{height:100%;display:grid;place-items:center;text-align:center;padding:24px;color:#444}
+        .pv-none b{display:block;font-size:18px;color:#1b1b1b;margin-bottom:6px}
+        .pv-img-missing{color:#999;font-size:12px}
+        @@media (max-width:640px){.pv-paper{padding:22px 18px}.pv-slide{padding:18px;aspect-ratio:auto}}
+    </style>
+</head>
+<body>
+@switch (Model.Mode)
+{
+    case "image":
+        <div class="pv-img"><img src="@view" alt="@f.FileName" /></div>
+        break;
+    case "pdf":
+        <iframe class="pv-pdf" src="@view" title="@f.FileName"></iframe>
+        break;
+    case "html":
+        var wide = TaskFiles.Kind(f.FileName) is "excel" or "zip";
+        <div class="pv-wrap@(wide ? " pv-wide" : "")"><div class="pv-paper">@Html.Raw(Model.Html)</div></div>
+        break;
+    default:
+        <div class="pv-none"><div>
+            <b>No preview for this file type</b>
+            Old Office files (.doc, .xls, .ppt) can't be shown in a browser.<br />Use <strong>Download</strong> to open “@f.FileName” on your computer.
+        </div></div>
+        break;
+}
+</body>
+</html>

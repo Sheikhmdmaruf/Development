@@ -403,7 +403,24 @@ public class PortalController(CmsDbContext db, IWebHostEnvironment env, IConfigu
         var a = await db.TaskAttachments.AsNoTracking().Include(x => x.Task).FirstOrDefaultAsync(x => x.Id == id && x.Task!.EmployeeId == Me.Id);
         if (a is null || TaskFiles.PathOf(a, TaskFilesFolder) is not string path) return NotFound();
         Response.Headers["X-Content-Type-Options"] = "nosniff";
-        return view && TaskFiles.IsImage(a) ? PhysicalFile(path, a.ContentType) : PhysicalFile(path, a.ContentType, a.FileName);
+        // view=true: photos and PDFs open inside the file viewer (only on this site's own pages); everything else downloads.
+        if (view && FilePreview.Mode(a.FileName) is "image" or "pdf")
+        {
+            Response.Headers["Content-Security-Policy"] = "frame-ancestors 'self'";
+            return PhysicalFile(path, a.ContentType);
+        }
+        return PhysicalFile(path, a.ContentType, a.FileName);
+    }
+
+    /// <summary>The file viewer's content for a file on one of my tasks (photo, PDF, or Word / Excel / PowerPoint / text / ZIP as safe HTML).</summary>
+    public async Task<IActionResult> TaskPreview(int id)
+    {
+        var a = await db.TaskAttachments.AsNoTracking().Include(x => x.Task).FirstOrDefaultAsync(x => x.Id == id && x.Task!.EmployeeId == Me.Id);
+        if (a is null || TaskFiles.PathOf(a, TaskFilesFolder) is not string path) return NotFound();
+        var mode = FilePreview.Mode(a.FileName);
+        Response.Headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; frame-ancestors 'self'";
+        Response.Headers["X-Content-Type-Options"] = "nosniff";
+        return View(new FilePreviewVm(a, mode, mode == "html" ? FilePreview.ToHtml(path, a.FileName) : "", $"/taskfile/{a.Id}"));
     }
 
     /// <summary>Removes a file I uploaded myself (files from the office can only be removed by the office).</summary>

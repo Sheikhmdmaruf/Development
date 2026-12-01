@@ -24,7 +24,7 @@
         <div class="panel"><div class="panel-head"><h2>Description</h2></div>
             <div class="panel-body">@if (string.IsNullOrWhiteSpace(t.Description)) { <span class="muted">No description. <a href="/tasks/edit/@t.Id">Add one</a></span> } else { <div class="task-desc">@t.Description</div> }</div>
         </div>
-        <partial name="_TaskThread" model='new TaskThreadVm(t, true, "/tasks/status/{id}", "/tasks/comment/{id}", "/tasks/check/{id}", "/tasks/upload/{id}", "/tasks/file/{id}", "/tasks/deletefile/{id}")' />
+        <partial name="_TaskThread" model='new TaskThreadVm(t, true, "/tasks/status/{id}", "/tasks/comment/{id}", "/tasks/check/{id}", "/tasks/upload/{id}", "/tasks/file/{id}", "/tasks/deletefile/{id}", "/tasks/preview/{id}")' />
     </div>
     <div>
         <div class="panel"><div class="panel-head"><h2>Details</h2></div>

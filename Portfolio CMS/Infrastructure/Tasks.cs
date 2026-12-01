@@ -70,4 +70,4 @@ public static class Tasks
 /// In the URL patterns "{id}" is the task id (status, comment, upload) or the item / file id (check, file, delete file).
 /// </summary>
 public record TaskThreadVm(WorkTask Task, bool IsAdmin, string StatusUrl, string CommentUrl, string CheckUrl,
-    string UploadUrl, string FileUrl, string DeleteFileUrl);
+    string UploadUrl, string FileUrl, string DeleteFileUrl, string PreviewUrl);

@@ -21,7 +21,7 @@
             <div class="tf-thumbs">
                 @foreach (var a in images)
                 {
-                    <a class="tf-thumb" href="@U(Model.FileUrl, a.Id)?view=true" target="_blank" rel="noopener" title="@a.FileName"><img src="@U(Model.FileUrl, a.Id)?view=true" alt="@a.FileName" loading="lazy" /></a>
+                    <a class="tf-thumb" href="@U(Model.PreviewUrl, a.Id)" target="_blank" rel="noopener" title="Open @a.FileName" data-open-file="@a.Id"><img src="@U(Model.FileUrl, a.Id)?view=true" alt="@a.FileName" loading="lazy" /></a>
                 }
             </div>
         }
@@ -30,10 +30,10 @@
             var kind = TaskFiles.Kind(a.FileName);
             var mine = (a.UploadedByType == "admin") == Model.IsAdmin;
             var who = mine ? "You" : a.UploadedByType == "admin" ? "The office" : a.UploadedByName;
-            <div class="tf-row">
-                <span class="tf-ico k-@kind" aria-hidden="true">@(kind switch { "pdf" => "PDF", "word" => "DOC", "excel" => "XLS", "ppt" => "PPT", "image" => "IMG", "zip" => "ZIP", "text" => "TXT", _ => "FILE" })</span>
+            <div class="tf-row" data-file="@a.Id" data-name="@a.FileName" data-size="@TaskFiles.Size(a.Size)" data-preview="@U(Model.PreviewUrl, a.Id)" data-download="@U(Model.FileUrl, a.Id)">
+                <a class="tf-ico k-@kind" href="@U(Model.PreviewUrl, a.Id)" target="_blank" rel="noopener" data-open-file="@a.Id" tabindex="-1" aria-hidden="true">@(kind switch { "pdf" => "PDF", "word" => "DOC", "excel" => "XLS", "ppt" => "PPT", "image" => "IMG", "zip" => "ZIP", "text" => "TXT", _ => "FILE" })</a>
                 <div class="tf-name">
-                    <a href="@U(Model.FileUrl, a.Id)" title="Download @a.FileName">@a.FileName</a>
+                    <a href="@U(Model.PreviewUrl, a.Id)" target="_blank" rel="noopener" data-open-file="@a.Id" title="Open @a.FileName">@a.FileName</a>
                     <span class="muted small">@TaskFiles.Size(a.Size) · @who · @Ago(a.CreatedAt)</span>
                 </div>
                 <a class="btn sm" href="@U(Model.FileUrl, a.Id)" download="@a.FileName" aria-label="Download @a.FileName">Download</a>
@@ -56,6 +56,59 @@
         </form>
     </div>
 </div>
+
+@* File viewer: opens on top of the page when a file is clicked. *@
+<div class="fv" data-fv role="dialog" aria-modal="true" aria-labelledby="fv-name" hidden>
+    <div class="fv-bar">
+        <div class="fv-title"><b id="fv-name" data-fv-name></b><span data-fv-meta></span></div>
+        <div class="fv-actions">
+            <button type="button" class="fv-btn" data-fv-prev title="Previous file (←)" aria-label="Previous file">‹</button>
+            <button type="button" class="fv-btn" data-fv-next title="Next file (→)" aria-label="Next file">›</button>
+            <a class="fv-btn fv-dl" data-fv-dl href="#" download>Download</a>
+            <a class="fv-btn" data-fv-tab href="#" target="_blank" rel="noopener" title="Open in a new tab">↗</a>
+            <button type="button" class="fv-btn" data-fv-close title="Close (Esc)" aria-label="Close">✕</button>
+        </div>
+    </div>
+    <iframe class="fv-frame" data-fv-frame title="File preview"></iframe>
+</div>
+<script>
+(function () {
+  const fv = document.querySelector('[data-fv]');
+  if (!fv || fv.dataset.ready) return; fv.dataset.ready = '1';
+  const rows = [...document.querySelectorAll('.tf-row[data-file]')];
+  const frame = fv.querySelector('[data-fv-frame]');
+  let index = -1, lastFocus = null;
+  function open(i) {
+    if (i < 0 || i >= rows.length) return;
+    index = i;
+    const r = rows[i].dataset;
+    fv.querySelector('[data-fv-name]').textContent = r.name;
+    fv.querySelector('[data-fv-meta]').textContent = r.size + (rows.length > 1 ? ' · ' + (i + 1) + ' of ' + rows.length : '');
+    const dl = fv.querySelector('[data-fv-dl]'); dl.href = r.download; dl.setAttribute('download', r.name);
+    fv.querySelector('[data-fv-tab]').href = r.preview;
+    fv.querySelector('[data-fv-prev]').disabled = i === 0;
+    fv.querySelector('[data-fv-next]').disabled = i === rows.length - 1;
+    frame.src = r.preview;
+    if (fv.hidden) { lastFocus = document.activeElement; fv.hidden = false; document.body.style.overflow = 'hidden'; fv.querySelector('[data-fv-close]').focus(); }
+  }
+  function close() { fv.hidden = true; frame.src = 'about:blank'; document.body.style.overflow = ''; lastFocus?.focus?.(); }
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-open-file]');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return; // Ctrl+click still opens a new tab
+    e.preventDefault();
+    open(rows.findIndex(r => r.dataset.file === a.dataset.openFile));
+  });
+  fv.querySelector('[data-fv-close]').addEventListener('click', close);
+  fv.querySelector('[data-fv-prev]').addEventListener('click', () => open(index - 1));
+  fv.querySelector('[data-fv-next]').addEventListener('click', () => open(index + 1));
+  document.addEventListener('keydown', e => {
+    if (fv.hidden) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowLeft') open(index - 1);
+    else if (e.key === 'ArrowRight') open(index + 1);
+  });
+})();
+</script>
 <script>
 (function () {
   const form = document.querySelector('[data-task-files]');
