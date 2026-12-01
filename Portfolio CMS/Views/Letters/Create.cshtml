@@ -1,0 +1,81 @@
+@model PortfolioCms.Controllers.LetterFormVm
+@{
+    ViewData["Title"] = "New letter";
+    var l = Model.Letter;
+    string Err(string key) => ViewData.ModelState.TryGetValue(key, out var s) && s.Errors.Count > 0 ? s.Errors[0].ErrorMessage : "";
+    var templates = System.Text.Json.JsonSerializer.Serialize(Hr.Templates.ToDictionary(t => t.Key, t => new { subject = t.Value.Subject, body = t.Value.Body }));
+}
+<link rel="stylesheet" href="~/css/hr.css" asp-append-version="true" />
+<div class="head"><div><div class="crumb"><a href="/letters">Letters</a> /</div><h1>New letter</h1></div></div>
+
+@if (Model.Employees.Count == 0)
+{
+    <div class="panel empty">Add an employee first. <a href="/employees/create">New employee</a></div>
+}
+else
+{
+<form method="post" data-letter>
+    <div class="panel"><div class="panel-body form-grid">
+        <div class="f s6">
+            <label for="emp">To</label>
+            <select id="emp" name="Letter.EmployeeId" required>
+                <option value="">Choose employee…</option>
+                @foreach (var e in Model.Employees)
+                {
+                    <option value="@e.Id" selected="@(e.Id == l.EmployeeId)" data-email="@e.Email">@e.FullName@(string.IsNullOrEmpty(e.Designation) ? "" : " — " + e.Designation)</option>
+                }
+            </select>
+            @if (Err("Letter.EmployeeId") is { Length: > 0 } ee) { <span class="field-validation-error">@ee</span> }
+        </div>
+        <div class="f s3">
+            <label for="kind">Kind of letter</label>
+            <select id="kind" name="Letter.Kind">
+                <optgroup label="Positive">@Html.Raw(Ui.Options(Hr.LetterKinds.Where(k => k.Tone == "good").Select(k => (k.Value, k.Text)), l.Kind))</optgroup>
+                <optgroup label="Discipline">@Html.Raw(Ui.Options(Hr.LetterKinds.Where(k => k.Tone == "bad").Select(k => (k.Value, k.Text)), l.Kind))</optgroup>
+                <optgroup label="Other">@Html.Raw(Ui.Options(Hr.LetterKinds.Where(k => k.Tone == "neutral").Select(k => (k.Value, k.Text)), l.Kind))</optgroup>
+            </select>
+        </div>
+        <div class="f s3"><label for="date">Date</label><input type="date" id="date" name="Letter.IssuedOn" value="@l.IssuedOn.ToString("yyyy-MM-dd")" /></div>
+        <div class="f">
+            <label for="subject">Subject</label>
+            <input type="text" id="subject" name="Letter.Subject" value="@l.Subject" maxlength="200" required />
+            @if (Err("Letter.Subject") is { Length: > 0 } se) { <span class="field-validation-error">@se</span> }
+        </div>
+        <div class="f">
+            <label for="body">Letter <span class="hint template-hint">— replace the [brackets]. These fill in by themselves: <code>{name}</code> <code>{first}</code> <code>{designation}</code> <code>{department}</code> <code>{salary}</code> <code>{company}</code> <code>{date}</code></span></label>
+            <textarea id="body" name="Letter.Body" rows="16" maxlength="20000" required>@l.Body</textarea>
+            @if (Err("Letter.Body") is { Length: > 0 } be) { <span class="field-validation-error">@be</span> }
+        </div>
+    </div></div>
+
+    <div class="sticky-save">
+        <label class="check"><input type="checkbox" name="send" value="true" id="send" /> Also email it to <b data-email-to>the employee</b></label>
+        <div class="actions">
+            <a class="btn" href="/letters">Cancel</a>
+            <button class="btn primary" type="submit">Save letter</button>
+        </div>
+    </div>
+</form>
+<script>
+(function () {
+    var T = @Html.Raw(templates);
+    var form = document.querySelector('[data-letter]');
+    var kind = form.querySelector('#kind'), subj = form.querySelector('#subject'), body = form.querySelector('#body'), emp = form.querySelector('#emp');
+    var touched = false, last = kind.value;
+    body.addEventListener('input', function () { touched = true; });
+    subj.addEventListener('input', function () { touched = true; });
+    // Changing the kind swaps in its template (asks first if you already edited the text).
+    kind.addEventListener('change', function () {
+        var t = T[kind.value]; if (!t) return;
+        if (touched && !window.confirm('Replace your text with the “' + kind.options[kind.selectedIndex].text + '” template?')) { kind.value = last; return; }
+        subj.value = t.subject; body.value = t.body; touched = false; last = kind.value;
+    });
+    function who() {
+        var o = emp.options[emp.selectedIndex], mail = o && o.dataset.email, send = form.querySelector('#send');
+        form.querySelector('[data-email-to]').textContent = mail ? mail : (emp.value ? 'the employee (no email on profile)' : 'the employee');
+        send.disabled = !!emp.value && !mail; if (send.disabled) send.checked = false;
+    }
+    emp.addEventListener('change', who); who();
+})();
+</script>
+}

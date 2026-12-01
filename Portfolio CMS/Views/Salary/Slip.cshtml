@@ -1,0 +1,75 @@
+@model SalaryPayment
+@{
+    Layout = null;
+    var e = Model.Employee!;
+    var company = (string)ViewBag.Company;
+    var address = (string)ViewBag.Address;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Payslip · @e.FullName · @Model.Month.ToString("MMMM yyyy")</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+        *{box-sizing:border-box}
+        body{margin:0;background:#EDEBE6;color:#1b1b1b;font:14px/1.55 Inter,system-ui,sans-serif}
+        .bar{max-width:760px;margin:24px auto 0;display:flex;justify-content:flex-end;gap:8px;padding:0 16px}
+        .bar button,.bar a{font:inherit;font-weight:600;border:1px solid #ccc;background:#fff;border-radius:9px;padding:8px 14px;cursor:pointer;color:#1b1b1b;text-decoration:none}
+        .bar button{background:#1b1b1b;color:#fff;border-color:#1b1b1b}
+        .slip{max-width:760px;margin:12px auto 40px;background:#fff;padding:44px 48px;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.12)}
+        .lh{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:2px solid #1b1b1b;padding-bottom:14px}
+        .lh b{font-size:20px}
+        .lh span{display:block;color:#555;font-size:12.5px;white-space:pre-line}
+        .lh .t{text-align:right}
+        .lh .t b{font-size:15px;letter-spacing:.08em;text-transform:uppercase}
+        .who{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px;margin:22px 0;font-size:13.5px}
+        .who div{display:flex;justify-content:space-between;border-bottom:1px dashed #ddd;padding:4px 0}
+        .who span{color:#666}
+        table{width:100%;border-collapse:collapse;margin-top:6px}
+        th,td{padding:9px 12px;border:1px solid #ddd;text-align:left}
+        th{background:#F5F4F1;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#555}
+        td.r{text-align:right;font-variant-numeric:tabular-nums}
+        .net{margin-top:18px;display:flex;justify-content:space-between;align-items:center;background:#1b1b1b;color:#fff;padding:14px 18px;border-radius:8px}
+        .net b{font-size:22px}
+        .foot{display:flex;justify-content:space-between;margin-top:64px;font-size:12.5px;color:#555}
+        .foot div{width:200px;border-top:1px solid #1b1b1b;padding-top:6px;text-align:center}
+        .stamp{display:inline-block;margin-top:14px;padding:4px 12px;border:2px solid;border-radius:6px;font-weight:700;letter-spacing:.1em;font-size:12px}
+        .stamp.paid{color:#2E7D32}.stamp.unpaid{color:#B26A00}
+        @@media (max-width:640px){.slip{padding:24px 18px}.who{grid-template-columns:1fr}}
+        @@media print{body{background:#fff}.bar{display:none}.slip{box-shadow:none;margin:0;max-width:none;padding:0}}
+    </style>
+</head>
+<body>
+    <div class="bar"><a href="/salary?month=@Hr.MonthKey(Model.Month)">Back</a><button onclick="print()">Print / Save PDF</button></div>
+    <div class="slip">
+        <div class="lh">
+            <div><b>@company</b>@if (!string.IsNullOrWhiteSpace(address)) { <span>@address</span> }</div>
+            <div class="t"><b>Payslip</b><span>@Model.Month.ToString("MMMM yyyy")</span></div>
+        </div>
+        <div class="who">
+            <div><span>Name</span><b>@e.FullName</b></div>
+            <div><span>Employee ID</span><b>@(string.IsNullOrEmpty(e.Code) ? "—" : e.Code)</b></div>
+            <div><span>Designation</span><b>@(string.IsNullOrEmpty(e.Designation) ? "—" : e.Designation)</b></div>
+            <div><span>Department</span><b>@(string.IsNullOrEmpty(e.Department) ? "—" : e.Department)</b></div>
+            <div><span>Joining date</span><b>@e.JoinDate.ToString("d MMM yyyy")</b></div>
+            <div><span>Paid to</span><b>@(string.IsNullOrEmpty(e.PaymentAccount) ? (string.IsNullOrEmpty(Model.Method) ? "—" : Model.Method) : e.PaymentAccount)</b></div>
+        </div>
+        <table>
+            <thead><tr><th>Earnings</th><th style="text-align:right">Amount</th><th>Deductions</th><th style="text-align:right">Amount</th></tr></thead>
+            <tbody>
+                <tr><td>Basic salary</td><td class="r">@Hr.Money(Model.Basic)</td><td>Lunch (@Model.MealCount meal@(Model.MealCount == 1 ? "" : "s"))</td><td class="r">@Hr.Money(Model.MealDeduction)</td></tr>
+                <tr><td>Allowance</td><td class="r">@Hr.Money(Model.Allowance)</td><td>Other deduction</td><td class="r">@Hr.Money(Model.Deduction)</td></tr>
+                <tr><td>Bonus</td><td class="r">@Hr.Money(Model.Bonus)</td><td></td><td></td></tr>
+                <tr><th>Total earnings</th><th style="text-align:right">@Hr.Money(Model.Gross)</th><th>Total deductions</th><th style="text-align:right">@Hr.Money(Model.Deduction + Model.MealDeduction)</th></tr>
+            </tbody>
+        </table>
+        <div class="net"><span>Net pay</span><b>@Hr.Money(Model.Net)</b></div>
+        @if (!string.IsNullOrWhiteSpace(Model.Note)) { <p style="margin-top:14px"><span style="color:#666">Note:</span> @Model.Note</p> }
+        @if (Model.Status == "paid") { <span class="stamp paid">PAID@(Model.PaidOn is DateTime d ? " · " + d.ToString("d MMM yyyy") : "")@(string.IsNullOrEmpty(Model.Method) ? "" : " · " + Model.Method.ToUpperInvariant())</span> }
+        else { <span class="stamp unpaid">NOT PAID YET</span> }
+        <div class="foot"><div>Employee signature</div><div>Authorised signature</div></div>
+    </div>
+</body>
+</html>

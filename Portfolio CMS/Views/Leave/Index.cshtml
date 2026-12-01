@@ -1,0 +1,104 @@
+@model PortfolioCms.Controllers.LeaveVm
+@{
+    ViewData["Title"] = "Leave";
+    string Tab(string s) => Model.Status == s ? "on" : "";
+    int C(string s) => Model.Counts.GetValueOrDefault(s);
+    var picked = int.TryParse(Context.Request.Query["employee"], out var pe) ? pe : 0;
+    var back = Context.Request.Path + Context.Request.QueryString;
+    var today = DateTime.Today.ToString("yyyy-MM-dd");
+    string Pill(string s) => s switch { "approved" => "ok", "rejected" => "bad", _ => "warn" };
+}
+<link rel="stylesheet" href="~/css/hr.css" asp-append-version="true" />
+<div class="head">
+    <div><div class="crumb">Company</div><h1>Leave applications</h1></div>
+</div>
+
+<div class="panel" id="new" style="margin-bottom:16px">
+    <div class="panel-head"><h2>New leave application</h2><span class="muted small">Record a request from an employee</span></div>
+    <form asp-antiforgery="true" method="post" action="/leave/create" class="panel-body leave-form">
+        <input type="hidden" name="back" value="@back" />
+        <div class="f">
+            <label for="lv-emp">Employee</label>
+            <select id="lv-emp" name="employeeId" required>
+                <option value="">Choose…</option>
+                @foreach (var e in Model.Employees)
+                {
+                    var used = Model.UsedThisYear.GetValueOrDefault(e.Id);
+                    <option value="@e.Id" selected="@(e.Id == picked)">@e.FullName — @(e.LeaveDaysPerYear - used) of @e.LeaveDaysPerYear days left</option>
+                }
+            </select>
+        </div>
+        <div class="f">
+            <label for="lv-type">Type</label>
+            <select id="lv-type" name="type">@Html.Raw(Ui.Options(Hr.LeaveTypes, "casual"))</select>
+        </div>
+        <div class="f"><label for="lv-from">From</label><input type="date" id="lv-from" name="from" value="@today" required /></div>
+        <div class="f"><label for="lv-to">To</label><input type="date" id="lv-to" name="to" value="@today" required /></div>
+        <div class="f wide"><label for="lv-reason">Reason</label><input type="text" id="lv-reason" name="reason" maxlength="1000" placeholder="e.g. Fever, family wedding…" /></div>
+        <div class="wide" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <label class="check"><input type="checkbox" name="approve" value="true" /> Approve it now</label>
+            <button class="btn primary">Add application</button>
+        </div>
+    </form>
+</div>
+
+<div class="toolbar">
+    <div class="seg">
+        <a class="@Tab("pending")" href="/leave?status=pending">To decide <span class="n">@C("pending")</span></a>
+        <a class="@Tab("approved")" href="/leave?status=approved">Approved <span class="n">@C("approved")</span></a>
+        <a class="@Tab("rejected")" href="/leave?status=rejected">Rejected <span class="n">@C("rejected")</span></a>
+        <a class="@Tab("all")" href="/leave?status=all">All</a>
+    </div>
+    @if (picked > 0) { <a class="btn sm" href="/leave?status=@Model.Status">Showing one employee — show everyone</a> }
+</div>
+
+@if (Model.Requests.Count == 0)
+{
+    <div class="panel empty">@(Model.Status == "pending" ? "Nothing to decide. All leave applications are handled." : "No leave applications here.")</div>
+}
+else
+{
+    <div class="panel table-wrap">
+        <table class="table">
+            <thead><tr><th>Employee</th><th>Dates</th><th>Type</th><th class="hide-sm">Reason</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var l in Model.Requests)
+            {
+                var e = l.Employee!;
+                var allowed = e.LeaveDaysPerYear;
+                var used = Model.UsedThisYear.GetValueOrDefault(e.Id);
+                <tr>
+                    <td><div class="cell-flex"><partial name="_EmpAvatar" model="(e.FullName, e.PhotoUrl, false)" /><div><a class="title" href="/employees/profile/@e.Id">@e.FullName</a><div class="sub">@used / @allowed days used this year</div></div></div></td>
+                    <td style="white-space:nowrap"><b>@l.From.ToString("d MMM yyyy")</b>@if (l.Days > 1) { <span> – @l.To.ToString("d MMM")</span> }<div class="sub">@l.Days day@(l.Days == 1 ? "" : "s")</div></td>
+                    <td>@Hr.LeaveName(l.Type)</td>
+                    <td class="hide-sm"><div class="sub" title="@l.Reason">@(string.IsNullOrEmpty(l.Reason) ? "—" : l.Reason)</div>@if (!string.IsNullOrEmpty(l.DecisionNote)) { <div class="sub">Note: @l.DecisionNote</div> }</td>
+                    <td><span class="pill @Pill(l.Status)">@(l.Status == "pending" ? "Waiting" : char.ToUpper(l.Status[0]) + l.Status[1..])</span></td>
+                    <td>
+                        @if (l.Status == "pending")
+                        {
+                            <form asp-antiforgery="true" method="post" action="/leave/decide/@l.Id" class="decide">
+                                <input type="hidden" name="back" value="@back" />
+                                <input type="text" name="note" maxlength="500" placeholder="Note (optional)" aria-label="Note" />
+                                <button class="btn sm primary" name="decision" value="approved">Approve</button>
+                                <button class="btn sm danger" name="decision" value="rejected">Reject</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <div class="actions">
+                                <form asp-antiforgery="true" method="post" action="/leave/decide/@l.Id" class="inline"><input type="hidden" name="back" value="@back" /><button class="btn sm" name="decision" value="pending" title="Move back to “To decide”">Undo</button></form>
+                                <form asp-antiforgery="true" method="post" action="/leave/delete/@l.Id" class="inline" data-confirm="Delete" data-confirm-text="This leave application will be deleted. This can't be undone." data-name="@e.FullName · @l.From.ToString("d MMM")"><input type="hidden" name="back" value="@back" /><button class="btn sm icon danger" title="Delete" aria-label="Delete">×</button></form>
+                            </div>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+<script>
+    // Keep "To" on or after "From".
+    (function(){var f=document.getElementById('lv-from'),t=document.getElementById('lv-to');if(!f||!t)return;
+    f.addEventListener('change',function(){t.min=f.value;if(t.value<f.value)t.value=f.value});t.min=f.value})();
+</script>

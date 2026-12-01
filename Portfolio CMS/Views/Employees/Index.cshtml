@@ -1,0 +1,86 @@
+@model PortfolioCms.Controllers.EmployeeListVm
+@{
+    ViewData["Title"] = "Employees";
+    const string svg = "viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"";
+    string Tab(string s) => Model.Status == s ? "on" : "";
+}
+<link rel="stylesheet" href="~/css/hr.css" asp-append-version="true" />
+<div class="head">
+    <div><div class="crumb">Company</div><h1>Employees <span class="muted" style="font-weight:400">· @Model.Active active</span></h1></div>
+    <div class="actions">
+        <a class="btn" href="/letters/create">@Html.Raw($"<svg {svg}><path d=\"M4 4h16v16H4z\"/><path d=\"m4 7 8 6 8-6\"/></svg>")Write a letter</a>
+        <a class="btn primary" href="/employees/create">@Html.Raw($"<svg {svg}><path d=\"M12 5v14M5 12h14\"/></svg>")New employee</a>
+    </div>
+</div>
+
+<div class="hr-kpis">
+    <a class="panel kpi" href="/employees">
+        <div class="kpi-top">Active employees <span class="kpi-ico">@Html.Raw($"<svg {svg}><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6\"/></svg>")</span></div>
+        <div class="kpi-val">@Model.Active</div>
+        <div class="kpi-cap">@if (Model.Left > 0) { <span><b>@Model.Left</b> former</span> } else { <span>Everyone on the team</span> }</div>
+    </a>
+    <a class="panel kpi" href="/salary">
+        <div class="kpi-top">Monthly payroll <span class="kpi-ico ok">@Html.Raw($"<svg {svg}><rect x=\"2\" y=\"6\" width=\"20\" height=\"12\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2.5\"/><path d=\"M6 12h.01M18 12h.01\"/></svg>")</span></div>
+        <div class="kpi-val">@Hr.Money(Model.MonthlyPayroll)</div>
+        <div class="kpi-cap">Basic + allowance, before bonus</div>
+    </a>
+    <a class="panel kpi" href="/leave">
+        <div class="kpi-top">Leave to decide <span class="kpi-ico warm">@Html.Raw($"<svg {svg}><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/></svg>")</span></div>
+        <div class="kpi-val">@Model.PendingLeave</div>
+        <div class="kpi-cap"><b>@Model.OnLeaveToday</b> on leave today</div>
+    </a>
+    <a class="panel kpi" href="/meals">
+        <div class="kpi-top">Lunch today <span class="kpi-ico">@Html.Raw($"<svg {svg}><path d=\"M4 3v8a3 3 0 0 0 6 0V3M7 3v18M17 3c-2 0-3 2.5-3 6s1 4 3 4v8\"/></svg>")</span></div>
+        <div class="kpi-val">@Model.MealsToday</div>
+        <div class="kpi-cap">meal@(Model.MealsToday == 1 ? "" : "s") marked</div>
+    </a>
+</div>
+
+<div class="toolbar">
+    <div class="seg">
+        <a class="@Tab("active")" href="/employees?status=active">Active <span class="n">@Model.Active</span></a>
+        <a class="@Tab("left")" href="/employees?status=left">Former <span class="n">@Model.Left</span></a>
+        <a class="@Tab("all")" href="/employees?status=all">All</a>
+    </div>
+    <form method="get" action="/employees">
+        <input type="hidden" name="status" value="@Model.Status" />
+        <input type="search" name="q" value="@Model.Q" placeholder="Search name, ID, role, phone…" aria-label="Search employees" />
+        <button class="btn">Search</button>
+    </form>
+</div>
+
+@if (Model.Employees.Count == 0)
+{
+    <div class="panel empty">
+        @if (!string.IsNullOrWhiteSpace(Model.Q)) { <span>No employee matches “@Model.Q”.</span> }
+        else { <span>No employees here yet. <a href="/employees/create">Add an employee</a>.</span> }
+    </div>
+}
+else
+{
+    <div class="panel table-wrap">
+        <table class="table">
+            <thead><tr><th>Employee</th><th class="hide-sm">Department</th><th class="hide-sm">Contact</th><th class="money">Monthly pay</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var e in Model.Employees)
+            {
+                <tr>
+                    <td><div class="cell-flex"><partial name="_EmpAvatar" model="(e.FullName, e.PhotoUrl, false)" /><div><a class="title" href="/employees/profile/@e.Id">@e.FullName</a><div class="sub">@e.Code@(string.IsNullOrEmpty(e.Designation) ? "" : " · " + e.Designation)</div></div></div></td>
+                    <td class="hide-sm">@(string.IsNullOrEmpty(e.Department) ? "—" : e.Department)</td>
+                    <td class="hide-sm"><div class="sub">@e.Phone</div><div class="sub">@e.Email</div></td>
+                    <td class="money">@Hr.Money(e.BasicSalary + e.Allowance)</td>
+                    <td>
+                        @if (e.Status == "left") { <span class="pill">Former</span> }
+                        else if (Model.OnLeaveIds.Contains(e.Id)) { <span class="pill warn">On leave</span> }
+                        else { <span class="pill ok">Active</span> }
+                    </td>
+                    <td><div class="actions">
+                        <a class="btn sm" href="/employees/profile/@e.Id">Profile</a>
+                        <a class="btn sm" href="/employees/edit/@e.Id">Edit</a>
+                    </div></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

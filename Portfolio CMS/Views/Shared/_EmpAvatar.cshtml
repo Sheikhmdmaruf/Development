@@ -1,0 +1,2 @@
+@model (string Name, string? Photo, bool Large)
+<span class="emp-av@(Model.Large ? " lg" : "")">@if (!string.IsNullOrWhiteSpace(Model.Photo)) { <img src="@Model.Photo" alt="" /> } else { @Hr.Initials(Model.Name) }</span>

@@ -18,6 +18,16 @@ From the dashboard you manage everything on the website:
 | Inbox | Outlook-style inbox (folders, message list, reading pane) for website contact-form messages. Tick several messages (checkboxes, Shift+click for a range, or Select all) and delete them together (Delete key works too). Reply, forward and send new email with attachments (JPG, PNG, GIF, Word, Excel, ZIP, RAR, video; up to 30 MB per email, stored privately in App_Data) through your SMTP account (Inbox → Mail settings; password stored encrypted) |
 | Calendar | Google-Calendar-style planner (small month calendar on the Dashboard: hover a date for its events, click one for full details): Day / Week / Month / Schedule views, colour-coded calendars, events with subtitle + image, repeating events, drag to create / move / resize, search, keyboard shortcuts (C, T, J/K, D/W/M/A, /) |
 
+### Company (staff management — private, never shown on the website)
+
+| Page | What it does |
+|---|---|
+| Employees | Employee profiles: photo, ID, designation, department, contact, joining date, basic salary + allowance, paid-leave days per year, bank/bKash account, private notes. Active / Former filter and search. The profile page shows salary history, leave balance for the year, this month's lunch meals and all letters |
+| Salary | Monthly payroll sheet. **Prepare payroll** adds every active employee (basic + allowance, lunch cost from the lunch sheet). Edit bonus / deductions per row, mark paid (bank, bKash, Nagad, cash, cheque) one by one or all at once, and print a payslip (Print → Save as PDF). Net = basic + allowance + bonus − deduction − lunch |
+| Leave | Record leave applications (casual, sick, annual, maternity/paternity, unpaid), approve or reject them with a note. Shows days used vs allowed per year. Pending count shows in the menu |
+| Lunch meals | Spreadsheet-style month sheet (employees × days, arrow keys move). Fridays and days on leave are shaded. **Mark everyone for today** in one click. Set the price per meal the employee pays (0 = free lunch) — it is taken from salary |
+| Letters | Appreciation, congratulations, promotion, salary increment, warning, show-cause and disciplinary-action letters from ready templates (`{name}`, `{designation}`, `{company}`, `{date}`… fill in automatically). Printable letter with your letterhead, and email it to the employee through Inbox → Mail settings (a copy goes to Sent) |
+
 You can hide or publish items, and change their order. Changes appear on the website the next time a page loads.
 
 ## Run it
@@ -79,7 +89,7 @@ dotnet ef database update
 ## Project structure
 
 ```
-Controllers/   ApiController (website API), content CRUD, account, inbox, media, settings, CalendarController
+Controllers/   ApiController (website API), content CRUD, account, inbox, media, settings, CalendarController, HrControllers (employees, salary, leave, lunch, letters)
 Data/          CmsDbContext, Seeder, migrations, seed.json
 Models/        Entity classes (database tables)
 Infrastructure/ form helpers for the edit pages

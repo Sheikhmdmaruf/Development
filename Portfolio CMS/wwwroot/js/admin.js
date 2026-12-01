@@ -101,7 +101,8 @@
   // Shows a summary of the item (picture, type, name, details, status) taken from the row/card that was clicked.
   const modal = document.querySelector('[data-confirm-modal]');
   const KINDS = { projects: 'Project', services: 'Service', posts: 'Blog post', reviews: 'Review', faq: 'FAQ question',
-    tools: 'Tool', experience: 'Experience', social: 'Social link', inbox: 'Message', media: 'Image' };
+    tools: 'Tool', experience: 'Experience', social: 'Social link', inbox: 'Message', media: 'Image',
+    employees: 'Employee', salary: 'Salary row', leave: 'Leave application', letters: 'Letter' };
   let pendingForm = null, lastFocus = null;
   const $ = s => modal.querySelector(s);
 
@@ -135,7 +136,7 @@
     // Big picture on top: photos fill the box; logos, icons and avatars are shown large in the middle.
     const media = $('[data-confirm-media]');
     media.innerHTML = ''; media.removeAttribute('style'); media.classList.remove('icon');
-    const pic = host?.querySelector('.thumb, .card-media, .media-item img, .avatar, .tool-logo, .social-ico, .initial');
+    const pic = host?.querySelector('.thumb, .card-media, .media-item img, .avatar, .tool-logo, .social-ico, .initial, .emp-av');
     if (pic?.matches('.thumb, .card-media')) {
       media.setAttribute('style', pic.getAttribute('style') || '');          // image or colour gradient
       media.style.backgroundSize = 'cover'; media.style.backgroundPosition = 'center';
@@ -177,7 +178,8 @@
     $('[data-confirm-cancel]').addEventListener('click', closeConfirm);
     $('[data-confirm-ok]').addEventListener('click', () => {
       const f = pendingForm; if (!f) return;
-      const ok = $('[data-confirm-ok]'); ok.disabled = true; ok.textContent = 'Deleting…';
+      const ok = $('[data-confirm-ok]'); ok.disabled = true;
+      ok.textContent = /\/delete/i.test(f.getAttribute('action') || '') ? 'Deleting…' : 'Working…';
       f.submit(); // submit() skips the submit event, so the popup doesn't open again
     });
     modal.addEventListener('click', e => { if (e.target === modal) closeConfirm(); });

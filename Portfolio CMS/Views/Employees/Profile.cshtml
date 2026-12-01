@@ -1,0 +1,139 @@
+@model PortfolioCms.Controllers.EmployeeProfileVm
+@{
+    var e = Model.Employee;
+    ViewData["Title"] = e.FullName;
+    var year = DateTime.Today.Year;
+    var left = e.LeaveDaysPerYear - Model.LeaveUsed;
+    var pct = e.LeaveDaysPerYear == 0 ? 100 : Math.Min(100, Model.LeaveUsed * 100 / e.LeaveDaysPerYear);
+    var tenure = DateTime.Today - e.JoinDate;
+    var years = (int)(tenure.TotalDays / 365.25);
+    var months = (int)(tenure.TotalDays % 365.25 / 30.44);
+    string LeavePill(string s) => s switch { "approved" => "ok", "rejected" => "bad", _ => "warn" };
+}
+<link rel="stylesheet" href="~/css/hr.css" asp-append-version="true" />
+<div class="head" style="margin-bottom:14px"><div><div class="crumb"><a href="/employees">Employees</a> / Profile</div></div></div>
+
+<div class="panel profile-head" style="margin-bottom:16px">
+    <partial name="_EmpAvatar" model="(e.FullName, e.PhotoUrl, true)" />
+    <div style="flex:1;min-width:0">
+        <h1>@e.FullName</h1>
+        <div class="muted">@(string.IsNullOrEmpty(e.Designation) ? "No designation" : e.Designation)@(string.IsNullOrEmpty(e.Department) ? "" : " · " + e.Department)</div>
+        <div class="meta">
+            @if (!string.IsNullOrEmpty(e.Code)) { <span class="pill">@e.Code</span> }
+            @if (e.Status == "left") { <span class="pill">Former employee</span> }
+            else if (Model.OnLeaveToday) { <span class="pill warn">On leave today</span> }
+            else { <span class="pill ok">Active</span> }
+            <span class="pill">Joined @e.JoinDate.ToString("d MMM yyyy")@(tenure.TotalDays > 30 ? $" · {(years > 0 ? $"{years} yr " : "")}{months} mo" : "")</span>
+        </div>
+    </div>
+    <div class="actions">
+        <a class="btn" href="/letters/create?employeeId=@e.Id&kind=appreciation">Appreciate</a>
+        <a class="btn" href="/letters/create?employeeId=@e.Id&kind=warning">Warn</a>
+        <a class="btn primary" href="/employees/edit/@e.Id">Edit profile</a>
+    </div>
+</div>
+
+<div class="profile-grid">
+    <div>
+        <div class="panel"><div class="panel-head"><h2>Details</h2></div>
+            <div class="panel-body">
+                <dl class="kv tight">
+                    <dt>Email</dt><dd>@if (string.IsNullOrEmpty(e.Email)) { <span class="muted">—</span> } else { <a href="mailto:@e.Email">@e.Email</a> }</dd>
+                    <dt>Phone</dt><dd>@if (string.IsNullOrEmpty(e.Phone)) { <span class="muted">—</span> } else { <a href="tel:@e.Phone">@e.Phone</a> }</dd>
+                    <dt>Date of birth</dt><dd>@(e.BirthDate?.ToString("d MMM yyyy") ?? "—")</dd>
+                    <dt>Address</dt><dd>@(string.IsNullOrEmpty(e.Address) ? "—" : e.Address)</dd>
+                    <dt>Emergency</dt><dd>@(string.IsNullOrEmpty(e.EmergencyContact) ? "—" : e.EmergencyContact)</dd>
+                    <dt>Basic salary</dt><dd>@Hr.Money(e.BasicSalary)</dd>
+                    <dt>Allowance</dt><dd>@Hr.Money(e.Allowance)</dd>
+                    <dt>Paid to</dt><dd>@(string.IsNullOrEmpty(e.PaymentAccount) ? "—" : e.PaymentAccount)</dd>
+                    <dt>Office lunch</dt><dd>@(e.LunchEnabled ? "Yes" : "No")</dd>
+                </dl>
+                @if (!string.IsNullOrWhiteSpace(e.Notes)) { <div class="section-title" style="margin-top:16px;padding-top:14px"><div class="label">Private notes</div></div><p class="notes">@e.Notes</p> }
+            </div>
+        </div>
+
+        <div class="panel"><div class="panel-head"><h2>Leave @year</h2><a class="btn sm" href="/leave?employee=@e.Id&status=all#new">Add leave</a></div>
+            <div class="panel-body">
+                <div style="display:flex;justify-content:space-between;align-items:baseline"><span><b style="font-size:22px">@Model.LeaveUsed</b> <span class="muted">of @e.LeaveDaysPerYear days used</span></span><span class="@(left < 0 ? "pill bad" : "muted small")">@(left < 0 ? $"{-left} over" : $"{left} left")</span></div>
+                <div class="bar@(left < 0 ? " over" : "")"><i style="width:@pct%"></i></div>
+                <p class="muted small" style="margin-top:8px">Approved paid leave this year. Unpaid leave isn't counted.</p>
+            </div>
+        </div>
+
+        <div class="panel"><div class="panel-head"><h2>Lunch · @DateTime.Today.ToString("MMMM")</h2><a class="btn sm" href="/meals">Open sheet</a></div>
+            <div class="panel-body">
+                <b style="font-size:22px">@Model.MealsThisMonth</b> <span class="muted">meal@(Model.MealsThisMonth == 1 ? "" : "s")</span>
+                @if (Model.MealRate > 0) { <p class="muted small" style="margin-top:6px">@Hr.Money(Model.MealsThisMonth * Model.MealRate) will be taken from salary (@Hr.Money(Model.MealRate) per meal).</p> }
+                else { <p class="muted small" style="margin-top:6px">Lunch is free — nothing is taken from salary.</p> }
+            </div>
+        </div>
+    </div>
+
+    <div>
+        <div class="panel"><div class="panel-head"><h2>Salary history</h2><a class="btn sm" href="/salary">Salary sheet</a></div>
+            @if (e.Salaries.Count == 0) { <div class="empty">No salary records yet. Prepare the payroll on the <a href="/salary">Salary</a> page.</div> }
+            else
+            {
+                <div class="table-wrap"><table class="table">
+                    <thead><tr><th>Month</th><th class="money">Gross</th><th class="money hide-sm">Deductions</th><th class="money">Net pay</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var s in e.Salaries)
+                    {
+                        <tr>
+                            <td><a class="title" href="/salary?month=@Hr.MonthKey(s.Month)">@s.Month.ToString("MMMM yyyy")</a></td>
+                            <td class="money">@Hr.Money(s.Gross)</td>
+                            <td class="money hide-sm">@Hr.Money(s.Deduction + s.MealDeduction)</td>
+                            <td class="money net">@Hr.Money(s.Net)</td>
+                            <td>@if (s.Status == "paid") { <span class="pill ok">Paid @s.PaidOn?.ToString("d MMM")</span> } else { <span class="pill warn">Unpaid</span> }</td>
+                            <td><div class="actions"><a class="btn sm" href="/salary/slip/@s.Id" target="_blank">Payslip</a></div></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table></div>
+            }
+        </div>
+
+        <div class="panel"><div class="panel-head"><h2>Leave applications</h2><span class="muted small">@e.Leaves.Count total</span></div>
+            @if (e.Leaves.Count == 0) { <div class="empty">No leave applications.</div> }
+            else
+            {
+                <div class="table-wrap"><table class="table">
+                    <thead><tr><th>Dates</th><th>Type</th><th class="hide-sm">Reason</th><th>Status</th></tr></thead>
+                    <tbody>
+                    @foreach (var l in e.Leaves.Take(15))
+                    {
+                        <tr>
+                            <td><b>@l.From.ToString("d MMM yyyy")</b>@if (l.Days > 1) { <span> – @l.To.ToString("d MMM")</span> }<div class="sub">@l.Days day@(l.Days == 1 ? "" : "s")</div></td>
+                            <td>@Hr.LeaveName(l.Type)</td>
+                            <td class="hide-sm"><div class="sub">@l.Reason</div></td>
+                            <td><span class="pill @LeavePill(l.Status)">@(char.ToUpper(l.Status[0]) + l.Status[1..])</span></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table></div>
+            }
+        </div>
+
+        <div class="panel"><div class="panel-head"><h2>Letters</h2><a class="btn sm" href="/letters/create?employeeId=@e.Id">New letter</a></div>
+            @if (e.Letters.Count == 0) { <div class="empty">No letters sent yet.</div> }
+            else
+            {
+                <div class="table-wrap"><table class="table">
+                    <thead><tr><th>Letter</th><th>Kind</th><th>Date</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var l in e.Letters)
+                    {
+                        var tone = Hr.LetterTone(l.Kind);
+                        <tr>
+                            <td><a class="title" href="/letters/details/@l.Id">@l.Subject</a></td>
+                            <td><span class="pill @(tone == "good" ? "ok" : tone == "bad" ? "bad" : "")">@Hr.LetterName(l.Kind)</span></td>
+                            <td>@l.IssuedOn.ToString("d MMM yyyy")@if (l.EmailedAt != null) { <div class="sub">Emailed</div> }</td>
+                            <td><div class="actions"><a class="btn sm" href="/letters/details/@l.Id">Open</a></div></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table></div>
+            }
+        </div>
+    </div>
+</div>

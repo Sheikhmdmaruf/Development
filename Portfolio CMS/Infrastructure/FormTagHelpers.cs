@@ -68,7 +68,7 @@ public class FieldTagHelper : TagHelper
             "area" or "code" => $"""<textarea id="{name}" name="{name}" rows="{Rows}"{(Kind == "code" ? " class=\"code\"" : cls)}{extra}>{Ui.E(value)}</textarea>""",
             "color" => Ui.Color(name, value),
             "image" => Ui.Image(name, value),
-            "number" => $"""<input type="number" id="{name}" name="{name}" value="{Ui.E(value)}"{cls} />""",
+            "number" => $"""<input type="number" step="any" id="{name}" name="{name}" value="{Ui.E(For.Model is IFormattable n ? n.ToString(null, System.Globalization.CultureInfo.InvariantCulture) : value)}"{cls} />""",
             "date" => $"""<input type="date" id="{name}" name="{name}" value="{(For.Model is DateTime d ? d.ToString("yyyy-MM-dd") : "")}"{cls} />""",
             "check" => $"""<label class="check"><input type="checkbox" name="{name}" value="true"{(For.Model is true ? " checked" : "")} /> {Ui.E(label)}</label><input type="hidden" name="{name}" value="false" />""",
             "switch" => $"""<label class="switch-field"><input type="checkbox" role="switch" name="{name}" value="true"{(For.Model is true ? " checked" : "")} /><span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span><span><b>{Ui.E(label)}</b><span class="hint switch-hint"> — on: shown on the website · off: hidden</span></span></label><input type="hidden" name="{name}" value="false" />""",

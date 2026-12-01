@@ -1,0 +1,44 @@
+@model EmployeeLetter
+@{
+    ViewData["Title"] = Model.Subject;
+    var e = Model.Employee!;
+    var tone = Hr.LetterTone(Model.Kind);
+    var ready = ViewBag.MailReady is true;
+}
+<link rel="stylesheet" href="~/css/hr.css" asp-append-version="true" />
+<div class="head no-print">
+    <div>
+        <div class="crumb"><a href="/letters">Letters</a> / <a href="/employees/profile/@e.Id">@e.FullName</a></div>
+        <h1>@Model.Subject</h1>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+            <span class="pill @(tone == "good" ? "ok" : tone == "bad" ? "bad" : "")">@Hr.LetterName(Model.Kind)</span>
+            @if (Model.EmailedAt is DateTime sent) { <span class="pill ok">Emailed to @e.Email · @sent.ToLocalTime().ToString("d MMM, HH:mm")</span> }
+            else if (Model.EmailError != null) { <span class="pill bad" title="@Model.EmailError">Email failed</span> }
+            else { <span class="pill">Not emailed</span> }
+        </div>
+    </div>
+    <div class="actions">
+        <a class="btn" href="/letters/print/@Model.Id" target="_blank">Print / PDF</a>
+        @if (string.IsNullOrWhiteSpace(e.Email))
+        {
+            <a class="btn" href="/employees/edit/@e.Id" title="This employee has no email address">Add email to send</a>
+        }
+        else if (!ready)
+        {
+            <a class="btn" href="/inbox/settings" title="Set up your email account first">Set up email to send</a>
+        }
+        else
+        {
+            <form asp-antiforgery="true" method="post" action="/letters/send/@Model.Id" class="inline">
+                <button class="btn primary">@(Model.EmailedAt == null ? "Email to " + e.FullName.Split(' ')[0] : "Email again")</button>
+            </form>
+        }
+    </div>
+</div>
+@if (Model.EmailError != null && Model.EmailedAt == null) { <div class="flash err no-print">@Model.EmailError</div> }
+
+<partial name="_Paper" model="Model" />
+
+<form asp-antiforgery="true" method="post" action="/letters/delete/@Model.Id" class="no-print" data-confirm="Delete" data-confirm-text="This letter will be deleted from the employee's record. An email that was already sent can't be taken back." data-name="@Model.Subject" style="margin-top:16px;text-align:right">
+    <button class="btn danger">Delete letter</button>
+</form>

@@ -1,0 +1,56 @@
+@model Employee
+@{ ViewData["Title"] = Model.Id == 0 ? "New employee" : Model.FullName; }
+<link rel="stylesheet" href="~/css/hr.css" asp-append-version="true" />
+<div class="head"><div>
+    <div class="crumb"><a href="/employees">Employees</a> /@if (Model.Id != 0) { <a href="/employees/profile/@Model.Id"> @Model.FullName</a><span> /</span> }</div>
+    <h1>@(Model.Id == 0 ? "New employee" : "Edit profile")</h1>
+</div></div>
+<form method="post">
+    <div asp-validation-summary="ModelOnly"></div>
+    <div class="panel"><div class="panel-head"><h2>Personal details</h2><span class="muted small">Who they are and how to reach them</span></div>
+    <div class="panel-body form-grid">
+        <field for="FullName" span="8" />
+        <field for="Code" span="4" />
+        <field for="Email" span="6" kind="email" hint="letters are emailed here" />
+        <field for="Phone" span="6" />
+        <field for="BirthDate" span="4" kind="date" />
+        <field for="EmergencyContact" span="8" placeholder="Name, relation, phone" />
+        <field for="Address" kind="area" rows="2" />
+        <field for="PhotoUrl" kind="image" />
+    </div></div>
+
+    <div class="panel" style="margin-top:16px"><div class="panel-head"><h2>Job &amp; pay</h2><span class="muted small">Role, salary and benefits</span></div>
+    <div class="panel-body form-grid">
+        <field for="Designation" span="6" placeholder="e.g. UI/UX Designer" />
+        <div class="f s6">
+            <label for="Department">Department</label>
+            <input type="text" id="Department" name="Department" value="@Model.Department" maxlength="100" list="departments" placeholder="Choose or type" />
+            <datalist id="departments">@foreach (var d in Hr.Departments) { <option value="@d.Value"></option> }</datalist>
+        </div>
+        <field for="JoinDate" span="4" kind="date" />
+        <field for="BasicSalary" span="4" kind="number" />
+        <field for="Allowance" span="4" kind="number" hint="house rent, transport…" />
+        <field for="LeaveDaysPerYear" span="4" kind="number" />
+        <field for="PaymentAccount" span="4" placeholder="Bank a/c or bKash number" />
+        <div class="f s4">
+            <label for="Status">Status</label>
+            <select id="Status" name="Status">@Html.Raw(Ui.Options([("active", "Active — working here"), ("left", "Former — left the company")], Model.Status))</select>
+        </div>
+        <field for="LunchEnabled" span="6" kind="check" />
+        <field for="Notes" kind="area" rows="3" hint="private, only you see this" />
+    </div></div>
+
+    <div class="sticky-save">
+        <span class="muted small">@(Model.Id == 0 ? "New — not saved yet" : $"Last saved {Model.UpdatedAt.ToLocalTime():d MMM yyyy, HH:mm}")</span>
+        <div class="actions">
+            <a class="btn" href="@(Model.Id == 0 ? "/employees" : $"/employees/profile/{Model.Id}")">Cancel</a>
+            <button class="btn primary" type="submit">@(Model.Id == 0 ? "Add employee" : "Save changes")</button>
+        </div>
+    </div>
+</form>
+@if (Model.Id != 0)
+{
+    <form asp-antiforgery="true" method="post" action="/employees/delete/@Model.Id" data-confirm="Delete employee" data-confirm-text="Their salary, leave, lunch and letter records are deleted too. To keep the history, set Status to “Former” instead. This can't be undone." data-name="@Model.FullName" style="margin-top:14px;text-align:right">
+        <button class="btn danger">Delete employee</button>
+    </form>
+}

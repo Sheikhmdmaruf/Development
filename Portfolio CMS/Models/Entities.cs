@@ -326,3 +326,106 @@ public class MailAttachment
     public long Size { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
+
+// ───────────── Company / HR (employees, salary, leave, lunch, letters) ─────────────
+
+/// <summary>A company employee. Admin-managed profile; salary, leave, lunch meals and letters hang off it.</summary>
+public class Employee
+{
+    public int Id { get; set; }
+    [StringLength(20), Display(Name = "Employee ID")] public string Code { get; set; } = "";
+    [Required, StringLength(120), Display(Name = "Full name")] public string FullName { get; set; } = "";
+    [StringLength(100)] public string Designation { get; set; } = "";
+    [StringLength(100)] public string Department { get; set; } = "";
+    [StringLength(200)] public string Email { get; set; } = "";
+    [StringLength(40)] public string Phone { get; set; } = "";
+    [StringLength(500), Display(Name = "Photo")] public string? PhotoUrl { get; set; }
+    [DataType(DataType.Date), Display(Name = "Joining date")] public DateTime JoinDate { get; set; } = DateTime.Today;
+    [DataType(DataType.Date), Display(Name = "Date of birth")] public DateTime? BirthDate { get; set; }
+    [Column(TypeName = "decimal(12,2)"), Display(Name = "Monthly basic salary (৳)")] public decimal BasicSalary { get; set; }
+    [Column(TypeName = "decimal(12,2)"), Display(Name = "Monthly allowance (৳)")] public decimal Allowance { get; set; }
+    [Display(Name = "Paid leave days per year")] public int LeaveDaysPerYear { get; set; } = 20;
+    [Display(Name = "Takes office lunch")] public bool LunchEnabled { get; set; } = true;
+    [StringLength(300)] public string Address { get; set; } = "";
+    [StringLength(200), Display(Name = "Emergency contact")] public string EmergencyContact { get; set; } = "";
+    [StringLength(100), Display(Name = "Bank / bKash account")] public string PaymentAccount { get; set; } = "";
+    [StringLength(2000)] public string Notes { get; set; } = "";
+    /// <summary>active or left.</summary>
+    [StringLength(10)] public string Status { get; set; } = "active";
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+
+    public List<SalaryPayment> Salaries { get; set; } = [];
+    public List<LeaveRequest> Leaves { get; set; } = [];
+    public List<MealEntry> Meals { get; set; } = [];
+    public List<EmployeeLetter> Letters { get; set; } = [];
+}
+
+/// <summary>One month's salary for one employee. Month is the 1st day of that month.</summary>
+public class SalaryPayment
+{
+    public int Id { get; set; }
+    public int EmployeeId { get; set; }
+    public Employee? Employee { get; set; }
+    public DateTime Month { get; set; }
+    [Column(TypeName = "decimal(12,2)")] public decimal Basic { get; set; }
+    [Column(TypeName = "decimal(12,2)")] public decimal Allowance { get; set; }
+    [Column(TypeName = "decimal(12,2)")] public decimal Bonus { get; set; }
+    [Column(TypeName = "decimal(12,2)")] public decimal Deduction { get; set; }
+    /// <summary>Lunch meals × the employee's price per meal (Lunch meals page).</summary>
+    [Column(TypeName = "decimal(12,2)")] public decimal MealDeduction { get; set; }
+    public int MealCount { get; set; }
+    [StringLength(300)] public string Note { get; set; } = "";
+    /// <summary>unpaid or paid.</summary>
+    [StringLength(10)] public string Status { get; set; } = "unpaid";
+    public DateTime? PaidOn { get; set; }
+    [StringLength(40)] public string Method { get; set; } = "";
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+    [NotMapped] public decimal Gross => Basic + Allowance + Bonus;
+    [NotMapped] public decimal Net => Gross - Deduction - MealDeduction;
+}
+
+public class LeaveRequest
+{
+    public int Id { get; set; }
+    public int EmployeeId { get; set; }
+    public Employee? Employee { get; set; }
+    /// <summary>casual, sick, annual, maternity, unpaid, other.</summary>
+    [StringLength(20)] public string Type { get; set; } = "casual";
+    public DateTime From { get; set; } = DateTime.Today;
+    public DateTime To { get; set; } = DateTime.Today;
+    [StringLength(1000)] public string Reason { get; set; } = "";
+    /// <summary>pending, approved or rejected.</summary>
+    [StringLength(10)] public string Status { get; set; } = "pending";
+    [StringLength(500)] public string DecisionNote { get; set; } = "";
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime? DecidedAt { get; set; }
+
+    [NotMapped] public int Days => Math.Max(1, (To.Date - From.Date).Days + 1);
+}
+
+/// <summary>Lunch meals one employee took on one day (usually 0 or 1; guests make it more).</summary>
+public class MealEntry
+{
+    public int Id { get; set; }
+    public int EmployeeId { get; set; }
+    public Employee? Employee { get; set; }
+    public DateTime Date { get; set; }
+    public int Count { get; set; }
+}
+
+/// <summary>An official letter to an employee: appreciation, congratulation, warning, show-cause, disciplinary action…</summary>
+public class EmployeeLetter
+{
+    public int Id { get; set; }
+    public int EmployeeId { get; set; }
+    public Employee? Employee { get; set; }
+    [StringLength(20)] public string Kind { get; set; } = "appreciation";
+    [Required, StringLength(200)] public string Subject { get; set; } = "";
+    [StringLength(20000)] public string Body { get; set; } = "";
+    public DateTime IssuedOn { get; set; } = DateTime.Today;
+    public DateTime? EmailedAt { get; set; }
+    [StringLength(1000)] public string? EmailError { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+}

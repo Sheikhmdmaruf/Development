@@ -1,0 +1,135 @@
+@model PortfolioCms.Controllers.MealsVm
+@{
+    ViewData["Title"] = "Lunch meals";
+    var m = Model.Month;
+    var days = DateTime.DaysInMonth(m.Year, m.Month);
+    var today = DateTime.Today;
+    var isThisMonth = today.Year == m.Year && today.Month == m.Month;
+    var total = Model.Counts.Values.Sum();
+    const string svg = "viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"";
+}
+<link rel="stylesheet" href="~/css/hr.css" asp-append-version="true" />
+<div class="head">
+    <div><div class="crumb">Company</div><h1>Lunch meals <span class="muted" style="font-weight:400">· @m.ToString("MMMM yyyy")</span></h1></div>
+    <div class="actions">
+        <form method="get" action="/meals" class="month-nav">
+            <a class="btn icon" href="/meals?month=@Hr.MonthKey(m.AddMonths(-1))" title="Previous month" aria-label="Previous month">@Html.Raw($"<svg {svg}><path d=\"m15 6-6 6 6 6\"/></svg>")</a>
+            <input type="month" name="month" value="@Hr.MonthKey(m)" onchange="this.form.submit()" aria-label="Month" />
+            <a class="btn icon" href="/meals?month=@Hr.MonthKey(m.AddMonths(1))" title="Next month" aria-label="Next month">@Html.Raw($"<svg {svg}><path d=\"m9 6 6 6-6 6\"/></svg>")</a>
+        </form>
+        <form asp-antiforgery="true" method="post" action="/meals/today" class="inline">
+            <button class="btn" title="1 meal today for everyone who takes lunch and isn't on leave">Mark everyone for today</button>
+        </form>
+    </div>
+</div>
+
+<div class="hr-kpis">
+    <div class="panel kpi"><div class="kpi-top">Meals this month</div><div class="kpi-val" data-grand>@total</div><div class="kpi-cap">@Model.Employees.Count employee@(Model.Employees.Count == 1 ? "" : "s") on the sheet</div></div>
+    <div class="panel kpi"><div class="kpi-top">Employees pay</div><div class="kpi-val" data-grand-cost>@Hr.Money(total * Model.Rate)</div><div class="kpi-cap">Taken from salary</div></div>
+    <form asp-antiforgery="true" method="post" action="/meals/rate?month=@Hr.MonthKey(m)" class="panel kpi">
+        <div class="kpi-top"><label for="rate" style="font-weight:500;color:inherit">Price per meal (employee pays)</label></div>
+        <div style="display:flex;gap:8px"><input id="rate" type="number" name="rate" min="0" step="any" value="@Hr.Num(Model.Rate)" style="width:120px" /><button class="btn">Save</button></div>
+        <div class="kpi-cap">Set 0 if lunch is free</div>
+    </form>
+</div>
+
+@if (Model.Employees.Count == 0)
+{
+    <div class="panel empty">No employees take office lunch. Tick “Takes office lunch” on an <a href="/employees">employee's profile</a>.</div>
+}
+else
+{
+    <form asp-antiforgery="true" method="post" action="/meals/save?month=@Hr.MonthKey(m)" data-meals data-rate="@Hr.Num(Model.Rate)">
+        <div class="panel meal-wrap">
+            <table class="meal-grid">
+                <thead><tr>
+                    <th class="who">Employee</th>
+                    @for (var d = 1; d <= days; d++)
+                    {
+                        var date = m.AddDays(d - 1);
+                        var cls = (date.DayOfWeek == DayOfWeek.Friday ? "we " : "") + (isThisMonth && d == today.Day ? "today" : "");
+                        <th class="@cls.Trim()">@d<small>@(date.ToString("ddd")[..2])</small></th>
+                    }
+                    <th class="tot">Total</th>
+                </tr></thead>
+                <tbody>
+                @foreach (var e in Model.Employees)
+                {
+                    var rowTotal = 0;
+                    <tr data-row>
+                        <td class="who"><a href="/employees/profile/@e.Id" style="color:var(--text)">@e.FullName</a></td>
+                        @for (var d = 1; d <= days; d++)
+                        {
+                            var date = m.AddDays(d - 1);
+                            var c = Model.Counts.GetValueOrDefault((e.Id, d));
+                            rowTotal += c;
+                            var leave = Model.OnLeave.Contains((e.Id, d));
+                            var cls = (date.DayOfWeek == DayOfWeek.Friday ? "we " : "") + (leave ? "lv " : "") + (isThisMonth && d == today.Day ? "today" : "");
+                            <td class="@cls.Trim()" title="@date.ToString("ddd d MMM")@(leave ? " · on leave" : "")"><input type="number" min="0" max="20" name="m[@(e.Id)_@d]" value="@(c > 0 ? c.ToString() : "")" class="@(c > 0 ? "has" : "")" data-day="@d" aria-label="@e.FullName, @date.ToString("d MMM")" /></td>
+                        }
+                        <td class="tot" data-row-total>@rowTotal</td>
+                    </tr>
+                }
+                </tbody>
+                <tfoot><tr>
+                    <td class="who">Per day</td>
+                    @for (var d = 1; d <= days; d++)
+                    {
+                        <td data-day-total="@d">@{ var dt = Model.Employees.Sum(e => Model.Counts.GetValueOrDefault((e.Id, d))); } @(dt > 0 ? dt.ToString() : "")</td>
+                    }
+                    <td class="tot" data-grand-foot>@total</td>
+                </tr></tfoot>
+            </table>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap">
+            <div class="legend">
+                <span>Type the number of meals (1 = one lunch, empty = none). Tab / arrow keys move between boxes.</span>
+                <span><i style="background:color-mix(in srgb,var(--raised) 70%,var(--panel))"></i>Friday</span>
+                <span><i style="background:repeating-linear-gradient(135deg,var(--warn-soft) 0 3px,transparent 3px 6px)"></i>On leave</span>
+            </div>
+            <button class="btn primary">Save lunch sheet</button>
+        </div>
+    </form>
+}
+<script>
+(function () {
+    var form = document.querySelector('[data-meals]'); if (!form) return;
+    var rate = parseFloat(form.dataset.rate) || 0;
+    var fmt = function (v) { return '৳' + v.toLocaleString('en-US', { maximumFractionDigits: 2 }); };
+    var dirty = false;
+    function recalc() {
+        var grand = 0, perDay = {};
+        form.querySelectorAll('[data-row]').forEach(function (row) {
+            var t = 0;
+            row.querySelectorAll('input').forEach(function (i) {
+                var v = Math.max(0, parseInt(i.value, 10) || 0);
+                i.classList.toggle('has', v > 0);
+                t += v; perDay[i.dataset.day] = (perDay[i.dataset.day] || 0) + v;
+            });
+            row.querySelector('[data-row-total]').textContent = t; grand += t;
+        });
+        form.querySelectorAll('[data-day-total]').forEach(function (c) { var v = perDay[c.dataset.dayTotal] || 0; c.textContent = v || ''; });
+        form.querySelector('[data-grand-foot]').textContent = grand;
+        var g = document.querySelector('[data-grand]'); if (g) g.textContent = grand;
+        var gc = document.querySelector('[data-grand-cost]'); if (gc) gc.textContent = fmt(grand * rate);
+    }
+    form.addEventListener('input', function () { dirty = true; recalc(); });
+    form.addEventListener('submit', function () { dirty = false; });
+    window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+    // Arrow keys move around the grid like a spreadsheet.
+    form.addEventListener('keydown', function (e) {
+        var i = e.target; if (i.tagName !== 'INPUT') return;
+        var td = i.closest('td'), tr = td.parentElement, idx = Array.prototype.indexOf.call(tr.children, td), next = null;
+        if (e.key === 'ArrowRight') next = td.nextElementSibling;
+        else if (e.key === 'ArrowLeft') next = td.previousElementSibling;
+        else if (e.key === 'ArrowDown' || e.key === 'Enter') next = tr.nextElementSibling && tr.nextElementSibling.children[idx];
+        else if (e.key === 'ArrowUp') next = tr.previousElementSibling && tr.previousElementSibling.children[idx];
+        else return;
+        var n = next && next.querySelector('input');
+        if (n) { e.preventDefault(); n.focus(); n.select(); }
+        else if (e.key === 'Enter') e.preventDefault();
+    });
+    // Scroll today's column into view.
+    var t = form.querySelector('thead .today'); if (t) { var w = form.querySelector('.meal-wrap'); w.scrollLeft = Math.max(0, t.offsetLeft - 260); }
+})();
+</script>

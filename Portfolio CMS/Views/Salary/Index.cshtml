@@ -1,0 +1,127 @@
+@model PortfolioCms.Controllers.SalaryVm
+@{
+    ViewData["Title"] = "Salary";
+    var m = Model.Month;
+    var p = Model.Payments;
+    var unpaid = p.Where(x => x.Status != "paid").ToList();
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+    string N(decimal v) => v.ToString("0.##", inv);
+    const string svg = "viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"";
+}
+<link rel="stylesheet" href="~/css/hr.css" asp-append-version="true" />
+<div class="head">
+    <div><div class="crumb">Company</div><h1>Salary <span class="muted" style="font-weight:400">· @m.ToString("MMMM yyyy")</span></h1></div>
+    <div class="actions">
+        <form method="get" action="/salary" class="month-nav">
+            <a class="btn icon" href="/salary?month=@Hr.MonthKey(m.AddMonths(-1))" title="Previous month" aria-label="Previous month">@Html.Raw($"<svg {svg}><path d=\"m15 6-6 6 6 6\"/></svg>")</a>
+            <input type="month" name="month" value="@Hr.MonthKey(m)" onchange="this.form.submit()" aria-label="Month" />
+            <a class="btn icon" href="/salary?month=@Hr.MonthKey(m.AddMonths(1))" title="Next month" aria-label="Next month">@Html.Raw($"<svg {svg}><path d=\"m9 6 6 6-6 6\"/></svg>")</a>
+        </form>
+        <form asp-antiforgery="true" method="post" action="/salary/generate?month=@Hr.MonthKey(m)" class="inline">
+            <button class="btn primary" title="Adds a row for every active employee and refreshes lunch costs on unpaid rows">Prepare payroll</button>
+        </form>
+    </div>
+</div>
+
+<div class="hr-kpis">
+    <div class="panel kpi"><div class="kpi-top">Employees on sheet</div><div class="kpi-val">@p.Count</div><div class="kpi-cap">@if (Model.Missing.Count > 0) { <span><b>@Model.Missing.Count</b> not added yet</span> } else { <span>Everyone is included</span> }</div></div>
+    <div class="panel kpi"><div class="kpi-top">Total net pay</div><div class="kpi-val">@Hr.Money(p.Sum(x => x.Net))</div><div class="kpi-cap">Gross <b>@Hr.Money(p.Sum(x => x.Gross))</b></div></div>
+    <div class="panel kpi"><div class="kpi-top">Paid</div><div class="kpi-val" style="color:var(--ok)">@Hr.Money(p.Where(x => x.Status == "paid").Sum(x => x.Net))</div><div class="kpi-cap"><b>@(p.Count - unpaid.Count)</b> of @p.Count employees</div></div>
+    <div class="panel kpi"><div class="kpi-top">Still to pay</div><div class="kpi-val" style="color:var(--warn)">@Hr.Money(unpaid.Sum(x => x.Net))</div><div class="kpi-cap">Lunch: @(Model.MealRate > 0 ? Hr.Money(Model.MealRate) + " per meal" : "free") · <a href="/meals?month=@Hr.MonthKey(m)">change</a></div></div>
+</div>
+
+@if (Model.Missing.Count > 0 && p.Count > 0)
+{
+    <div class="flash" style="margin-bottom:14px">Not on this sheet yet: <b>@string.Join(", ", Model.Missing.Select(x => x.FullName))</b>. Click <b>Prepare payroll</b> to add them.</div>
+}
+
+@if (p.Count == 0)
+{
+    <div class="panel empty">
+        @if (Model.Missing.Count == 0) { <span>No active employees for @m.ToString("MMMM yyyy"). <a href="/employees/create">Add an employee</a> first.</span> }
+        else
+        {
+            <p>No salary sheet for @m.ToString("MMMM yyyy") yet.</p>
+            <p class="small" style="margin:6px 0 16px">It takes each employee's basic salary and allowance, and lunch meals from the lunch sheet. You can then add bonus or deductions.</p>
+            <form asp-antiforgery="true" method="post" action="/salary/generate?month=@Hr.MonthKey(m)" class="inline"><button class="btn primary">Prepare payroll for @Model.Missing.Count employee@(Model.Missing.Count == 1 ? "" : "s")</button></form>
+        }
+    </div>
+}
+else
+{
+    @* One hidden form per row; the inputs in the table point to it with form="u{id}". *@
+    @foreach (var x in p)
+    {
+        <form asp-antiforgery="true" id="u@(x.Id)" method="post" action="/salary/update/@x.Id"></form>
+    }
+    <div class="panel table-wrap">
+        <table class="table pay-table">
+            <thead><tr>
+                <th>Employee</th><th class="money">Basic</th><th class="money">Allowance</th><th class="money">Bonus</th><th class="money">Deduction</th><th class="money">Lunch</th><th class="money">Net pay</th><th>Note</th><th>Payment</th><th></th>
+            </tr></thead>
+            <tbody>
+            @foreach (var x in p)
+            {
+                var f = $"u{x.Id}";
+                var paid = x.Status == "paid";
+                <tr class="@(paid ? "row-paid" : "")">
+                    <td><div class="cell-flex"><partial name="_EmpAvatar" model="(x.Employee!.FullName, x.Employee.PhotoUrl, false)" /><div><a class="title" href="/employees/profile/@x.EmployeeId">@x.Employee.FullName</a><div class="sub">@x.Employee.Designation</div></div></div></td>
+                    <td class="money"><input form="@f" type="number" name="basic" min="0" step="any" value="@N(x.Basic)" aria-label="Basic" /></td>
+                    <td class="money"><input form="@f" type="number" name="allowance" min="0" step="any" value="@N(x.Allowance)" aria-label="Allowance" /></td>
+                    <td class="money"><input form="@f" type="number" name="bonus" min="0" step="any" value="@N(x.Bonus)" aria-label="Bonus" /></td>
+                    <td class="money"><input form="@f" type="number" name="deduction" min="0" step="any" value="@N(x.Deduction)" aria-label="Deduction" /></td>
+                    <td class="money"><input form="@f" type="number" name="mealDeduction" min="0" step="any" value="@N(x.MealDeduction)" aria-label="Lunch deduction" title="@x.MealCount meal(s)" /><div class="sub" style="text-align:right">@x.MealCount meal@(x.MealCount == 1 ? "" : "s")</div></td>
+                    <td class="money net">@Hr.Money(x.Net)</td>
+                    <td><input form="@f" type="text" name="note" maxlength="300" value="@x.Note" placeholder="e.g. Eid bonus" aria-label="Note" /></td>
+                    <td>
+                        @if (paid)
+                        {
+                            <span class="pill ok">Paid @x.PaidOn?.ToString("d MMM")</span>
+                            <div class="sub">@x.Method</div>
+                        }
+                        else
+                        {
+                            <form asp-antiforgery="true" method="post" action="/salary/pay/@x.Id" class="inline" style="display:flex;gap:6px">
+                                <select name="method" aria-label="Paid by">@Html.Raw(Ui.Options(Hr.PayMethods, x.Employee.PaymentAccount.Contains("bkash", StringComparison.OrdinalIgnoreCase) ? "bKash" : "Bank"))</select>
+                                <button class="btn sm primary">Mark paid</button>
+                            </form>
+                        }
+                    </td>
+                    <td><div class="actions" style="flex-wrap:nowrap">
+                        <button form="@f" class="btn sm" title="Save this row">Save</button>
+                        <a class="btn sm" href="/salary/slip/@x.Id" target="_blank" title="Printable payslip">Payslip</a>
+                        @if (paid)
+                        {
+                            <form asp-antiforgery="true" method="post" action="/salary/unpay/@x.Id" class="inline"><button class="btn sm" title="Mark as unpaid">Undo</button></form>
+                        }
+                        else
+                        {
+                            <form asp-antiforgery="true" method="post" action="/salary/delete/@x.Id" class="inline" data-confirm="Remove row" data-confirm-text="@x.Employee.FullName will be removed from the @m.ToString("MMMM yyyy") salary sheet. Click Prepare payroll to add them back." data-name="@x.Employee.FullName"><button class="btn sm icon danger" title="Remove row" aria-label="Remove row">×</button></form>
+                        }
+                    </div></td>
+                </tr>
+            }
+            </tbody>
+            <tfoot><tr>
+                <td>Total · @p.Count</td>
+                <td class="money">@Hr.Money(p.Sum(x => x.Basic))</td>
+                <td class="money">@Hr.Money(p.Sum(x => x.Allowance))</td>
+                <td class="money">@Hr.Money(p.Sum(x => x.Bonus))</td>
+                <td class="money">@Hr.Money(p.Sum(x => x.Deduction))</td>
+                <td class="money">@Hr.Money(p.Sum(x => x.MealDeduction))</td>
+                <td class="money">@Hr.Money(p.Sum(x => x.Net))</td>
+                <td colspan="3"></td>
+            </tr></tfoot>
+        </table>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap">
+        <p class="muted small">Change amounts, then click <b>Save</b> on that row. Net pay = basic + allowance + bonus − deduction − lunch.</p>
+        @if (unpaid.Count > 0)
+        {
+            <form asp-antiforgery="true" method="post" action="/salary/payall?month=@Hr.MonthKey(m)" class="inline" style="display:flex;gap:8px;align-items:center" data-confirm="Mark all @unpaid.Count unpaid salaries for @m.ToString("MMMM yyyy") as paid today?" data-confirm-title="Mark everyone as paid?" data-confirm-ok="Mark as paid">
+                <select name="method" aria-label="Paid by">@Html.Raw(Ui.Options(Hr.PayMethods, "Bank"))</select>
+                <button class="btn">Mark all @unpaid.Count as paid</button>
+            </form>
+        }
+    </div>
+}
