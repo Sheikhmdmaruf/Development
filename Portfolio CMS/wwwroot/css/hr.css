@@ -24,7 +24,11 @@
 .table th.money{text-align:right}
 .net{font-weight:650}
 
-.hr-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:16px}
+.hr-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:16px;align-items:stretch}
+/* admin.css adds margin-top to every panel after the first (.panel + .panel). Inside a grid or a column that uses
+   gap, that pushed cards out of line and made the first card taller — the grid's gap does the spacing instead. */
+.hr-kpis > .panel,.profile-grid > div > .panel,.profile-grid > div > form.panel{margin-top:0}
+.hr-kpis > .kpi{justify-content:space-between}
 
 /* month switcher */
 .month-nav{display:inline-flex;align-items:center;gap:6px}
@@ -66,8 +70,11 @@
 .profile-head{display:flex;gap:20px;align-items:center;padding:22px}
 .profile-head h1{font-size:24px;margin:0}
 .profile-head .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.profile-grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px;align-items:start}
+/* Both columns are as tall as the taller one, and the last card in each column stretches,
+   so the two columns end on the same line. */
+.profile-grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px;align-items:stretch}
 .profile-grid > div{display:flex;flex-direction:column;gap:16px;min-width:0}
+.profile-grid > div > .panel:last-child{flex:1 1 auto}
 .kv.tight{grid-template-columns:120px 1fr;font-size:13px}
 .bar{height:8px;border-radius:99px;background:var(--raised);overflow:hidden;margin-top:8px}
 .bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
