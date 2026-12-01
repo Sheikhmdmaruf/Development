@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>EmployeePortal</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.34" />
+  </ItemGroup>
+
+  <!--
+    Shared with the CMS (..\Portfolio CMS). These files are LINKED, not copied: there is one copy of the
+    database model and the company rules, so both apps always agree. The CMS owns the database
+    (it creates and updates the tables); this portal only reads and writes rows.
+  -->
+  <PropertyGroup>
+    <CmsDir>..\Portfolio CMS\</CmsDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(CmsDir)Models\Entities.cs" Link="Shared\Entities.cs" />
+    <Compile Include="$(CmsDir)Data\CmsDbContext.cs" Link="Shared\CmsDbContext.cs" />
+    <Compile Include="$(CmsDir)Data\KeepEmptyStrings.cs" Link="Shared\KeepEmptyStrings.cs" />
+    <Compile Include="$(CmsDir)Infrastructure\Hr.cs" Link="Shared\Hr.cs" />
+    <Compile Include="$(CmsDir)Infrastructure\Tasks.cs" Link="Shared\Tasks.cs" />
+    <Compile Include="$(CmsDir)Infrastructure\EmployeeAccounts.cs" Link="Shared\EmployeeAccounts.cs" />
+    <Compile Include="$(CmsDir)Infrastructure\Palettes.cs" Link="Shared\Palettes.cs" />
+    <Compile Include="$(CmsDir)Infrastructure\FormTagHelpers.cs" Link="Shared\FormTagHelpers.cs" />
+  </ItemGroup>
+
+</Project>

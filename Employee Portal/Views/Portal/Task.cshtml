@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="~/css/tasks.css" asp-append-version="true" />
 <div class="head">
     <div>
-        <div class="crumb"><a href="/portal/tasks">My tasks</a> /</div>
+        <div class="crumb"><a href="/tasks">My tasks</a> /</div>
         <h1>@t.Title</h1>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
             <span class="pill @Tasks.StatusPill(t.Status)">@Tasks.StatusName(t.Status)</span>
@@ -15,7 +15,7 @@
             @if (ViewBag.WasNew is true) { <span class="pill accent">New from the office</span> }
         </div>
     </div>
-    <div class="actions"><a class="btn" href="/portal/tasks">Back to my tasks</a></div>
+    <div class="actions"><a class="btn" href="/tasks">Back to my tasks</a></div>
 </div>
 
 <div class="task-grid">
@@ -23,7 +23,7 @@
         <div class="panel"><div class="panel-head"><h2>What to do</h2></div>
             <div class="panel-body">@if (string.IsNullOrWhiteSpace(t.Description)) { <span class="muted">No description. Ask in the comments if something isn't clear.</span> } else { <div class="task-desc">@t.Description</div> }</div>
         </div>
-        <partial name="_TaskThread" model='new TaskThreadVm(t, false, "/portal/taskstatus/{id}", "/portal/taskcomment/{id}", "/portal/taskcheck/{id}")' />
+        <partial name="_TaskThread" model='new TaskThreadVm(t, false, "/taskstatus/{id}", "/taskcomment/{id}", "/taskcheck/{id}")' />
     </div>
     <div>
         <div class="panel"><div class="panel-head"><h2>Details</h2></div>

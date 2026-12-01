@@ -5,10 +5,10 @@
 }
 <div class="head">
     <div>
-        <div class="crumb"><a href="/portal/letters">Letters</a> /</div>
+        <div class="crumb"><a href="/letters">Letters</a> /</div>
         <h1>@Model.Subject</h1>
         <div style="margin-top:8px"><span class="pill @(tone == "good" ? "ok" : tone == "bad" ? "bad" : "")">@Hr.LetterName(Model.Kind)</span></div>
     </div>
-    <div class="actions"><a class="btn" href="/portal/letterprint/@Model.Id" target="_blank">Print / Save PDF</a></div>
+    <div class="actions"><a class="btn" href="/letterprint/@Model.Id" target="_blank">Print / Save PDF</a></div>
 </div>
-<partial name="~/Views/Letters/_Paper.cshtml" model="Model" />
+<partial name="_LetterPaper" model="Model" />

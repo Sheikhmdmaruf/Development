@@ -1,0 +1,24 @@
+@model (WorkTask Task, string Href, bool IsNew, bool Draggable, bool ShowAssignee)
+@{
+    var t = Model.Task;
+    var done = t.Checklist.Count(c => c.IsDone);
+    var comments = t.Comments.Count(c => c.AuthorType != "system");
+}
+<a class="task-card prio-@t.Priority@(Model.IsNew ? " is-new" : "")" href="@Model.Href" data-task="@t.Id" draggable="@(Model.Draggable ? "true" : "false")">
+    <div class="tc-top">
+        @if (!string.IsNullOrEmpty(t.Label)) { <span class="tc-label">@t.Label</span> }
+        @if (t.Priority is "high" or "urgent") { <span class="pill @Tasks.PriorityPill(t.Priority)">@Tasks.PriorityName(t.Priority)</span> }
+        @if (Model.IsNew) { <span class="tc-new" title="New activity">New</span> }
+    </div>
+    <b class="tc-title">@t.Title</b>
+    <div class="tc-meta">
+        @if (t.DueDate is not null) { <span class="tc-due@(t.IsOverdue ? " late" : "")">@Tasks.DueText(t)</span> }
+        @if (t.Checklist.Count > 0) { <span title="Checklist">☑ @done/@t.Checklist.Count</span> }
+        @if (comments > 0) { <span title="Comments">💬 @comments</span> }
+        @if (Model.ShowAssignee)
+        {
+            <span class="tc-who">@if (t.Employee is not null) { <partial name="_EmpAvatar" model="(t.Employee.FullName, t.Employee.PhotoUrl, false)" /> } else { <span class="muted small">Unassigned</span> }</span>
+        }
+    </div>
+    @if (t.Checklist.Count > 0) { <div class="tc-bar"><i style="width:@(done * 100 / t.Checklist.Count)%"></i></div> }
+</a>

@@ -1,4 +1,4 @@
-@model PortfolioCms.Controllers.PortalLunchVm
+@model EmployeePortal.Controllers.PortalLunchVm
 @{
     var me = (Employee)ViewBag.Me;
     ViewData["Title"] = "Lunch";
@@ -7,15 +7,15 @@
     var total = Model.Counts.Values.Sum();
     var offset = ((int)m.DayOfWeek + 1) % 7; // weeks start on Saturday
     var cutoffText = DateTime.Today.Add(Model.Cutoff).ToString("h:mm tt");
-    var back = $"/portal/lunch?month={Hr.MonthKey(m)}";
+    var back = $"/lunch?month={Hr.MonthKey(m)}";
     const string svg = "viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"";
 }
 <div class="head">
     <div><div class="crumb">Employee platform</div><h1>Lunch <span class="muted" style="font-weight:400">· @m.ToString("MMMM yyyy")</span></h1></div>
     <div class="month-nav">
-        <a class="btn icon" href="/portal/lunch?month=@Hr.MonthKey(m.AddMonths(-1))" title="Previous month" aria-label="Previous month">@Html.Raw($"<svg {svg}><path d=\"m15 6-6 6 6 6\"/></svg>")</a>
+        <a class="btn icon" href="/lunch?month=@Hr.MonthKey(m.AddMonths(-1))" title="Previous month" aria-label="Previous month">@Html.Raw($"<svg {svg}><path d=\"m15 6-6 6 6 6\"/></svg>")</a>
         <b>@m.ToString("MMM yyyy")</b>
-        <a class="btn icon" href="/portal/lunch?month=@Hr.MonthKey(m.AddMonths(1))" title="Next month" aria-label="Next month">@Html.Raw($"<svg {svg}><path d=\"m9 6 6 6-6 6\"/></svg>")</a>
+        <a class="btn icon" href="/lunch?month=@Hr.MonthKey(m.AddMonths(1))" title="Next month" aria-label="Next month">@Html.Raw($"<svg {svg}><path d=\"m9 6 6 6-6 6\"/></svg>")</a>
     </div>
 </div>
 
@@ -26,7 +26,7 @@
 
 @if (!me.LunchEnabled)
 {
-    <div class="locked-banner">Office lunch is turned off for you. <a href="/portal/settings">Turn it on in Settings</a> to book lunch days.</div>
+    <div class="locked-banner">Office lunch is turned off for you. <a href="/settings">Turn it on in Settings</a> to book lunch days.</div>
 }
 else
 {
@@ -41,14 +41,14 @@ else
         var date = m.AddDays(d - 1);
         var count = Model.Counts.GetValueOrDefault(d);
         var leave = Model.LeaveDays.Contains(d);
-        var editable = me.LunchEnabled && Portal.LunchEditable(date, Model.Cutoff) && date <= DateTime.Today.AddDays(62);
+        var editable = me.LunchEnabled && EmployeeAccounts.LunchEditable(date, Model.Cutoff) && date <= DateTime.Today.AddDays(62);
         var cls = "day" + (date.DayOfWeek == DayOfWeek.Friday ? " fri" : "") + (date == DateTime.Today ? " today" : "") + (count > 0 ? " has" : "") + (leave ? " leave" : "");
         <div class="@cls">
             <div class="n"><span>@d</span>@if (count > 1) { <span class="pill accent" style="height:18px;padding:0 6px">×@count</span> }</div>
             <span class="tag">@(leave ? "On leave" : count > 0 ? "Lunch" : date.DayOfWeek == DayOfWeek.Friday ? "Friday" : "")</span>
             @if (editable)
             {
-                <form asp-antiforgery="true" method="post" action="/portal/lunchday">
+                <form asp-antiforgery="true" method="post" action="/lunchday">
                     <input type="hidden" name="date" value="@date.ToString("yyyy-MM-dd")" />
                     <input type="hidden" name="take" value="@(count > 0 ? "false" : "true")" />
                     <input type="hidden" name="back" value="@back" />

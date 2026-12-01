@@ -22,7 +22,7 @@
         <div class="brand" style="padding:0"><i>@(company.Length > 0 ? company[..1].ToUpperInvariant() : "E")</i><div>@company<small>Employee platform</small></div></div>
         <h1>Welcome back</h1>
         <p class="muted">Log in to see your salary, leave, lunch and letters, and keep your details up to date.</p>
-        <form method="post" action="/portal/login">
+        <form method="post" action="/login">
             @Html.AntiForgeryToken()
             @if (ViewBag.Error is string e) { <div class="flash err" style="margin:0">@e</div> }
             <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />

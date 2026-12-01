@@ -11,7 +11,7 @@
 }
 
 <div class="grid2" style="align-items:start">
-    <form asp-antiforgery="true" method="post" action="/portal/password" class="panel">
+    <form asp-antiforgery="true" method="post" action="/password" class="panel">
         <div class="panel-head"><h2>@(first ? "New password" : "Change password")</h2></div>
         <div class="panel-body form-grid">
             <div class="f"><label for="cur">@(first ? "Temporary password" : "Current password")</label><input type="password" id="cur" name="currentPassword" required autocomplete="current-password" /></div>
@@ -24,7 +24,7 @@
     @if (!first)
     {
         <div style="display:flex;flex-direction:column;gap:16px">
-            <form asp-antiforgery="true" method="post" action="/portal/lunchsetting" class="panel">
+            <form asp-antiforgery="true" method="post" action="/lunchsetting" class="panel">
                 <div class="panel-head"><h2>Office lunch</h2></div>
                 <div class="panel-body" style="display:flex;flex-direction:column;gap:12px">
                     <label class="check"><input type="checkbox" name="lunch" value="true" @(Model.LunchEnabled ? "checked" : "") /> I take lunch at the office</label>
@@ -47,7 +47,7 @@
                 <div class="panel-body" style="display:flex;flex-direction:column;gap:10px">
                     <span class="muted small">Last login: @(Model.PortalLastLoginAt?.ToLocalTime().ToString("d MMM yyyy, h:mm tt") ?? "—")</span>
                     <span class="muted small">Logged in on a shared or lost phone? Log out everywhere else. You stay logged in here.</span>
-                    <form asp-antiforgery="true" method="post" action="/portal/logouteverywhere" class="inline" data-confirm="Every other phone or computer where you're logged in will be logged out." data-confirm-title="Log out other devices?" data-confirm-ok="Log out others">
+                    <form asp-antiforgery="true" method="post" action="/logouteverywhere" class="inline" data-confirm="Every other phone or computer where you're logged in will be logged out." data-confirm-title="Log out other devices?" data-confirm-ok="Log out others">
                         <button class="btn">Log out on other devices</button>
                     </form>
                     <span class="muted small">Forgot your password? The office can reset it for you.</span>

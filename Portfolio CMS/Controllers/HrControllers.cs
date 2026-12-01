@@ -157,8 +157,8 @@ public class EmployeesController(CmsDbContext db) : Controller
             TempData["err"] = "Give this employee an Employee ID or an email first — they log in with it.";
             return RedirectToAction(nameof(Profile), new { id });
         }
-        var temp = Portal.TempPassword();
-        e.PortalPasswordHash = Portal.Hash(e, temp);
+        var temp = EmployeeAccounts.TempPassword();
+        e.PortalPasswordHash = EmployeeAccounts.Hash(e, temp);
         e.PortalEnabled = true;
         e.PortalMustChangePassword = true;
         e.PortalStamp = Guid.NewGuid().ToString("N"); // logs out any old session
@@ -453,7 +453,7 @@ public class MealsController(CmsDbContext db) : Controller
 
     public override async Task OnActionExecutionAsync(Microsoft.AspNetCore.Mvc.Filters.ActionExecutingContext ctx, Microsoft.AspNetCore.Mvc.Filters.ActionExecutionDelegate next)
     {
-        ViewBag.Cutoff = (await Portal.LunchCutoffAsync(db)).ToString(@"hh\:mm");
+        ViewBag.Cutoff = (await EmployeeAccounts.LunchCutoffAsync(db)).ToString(@"hh\:mm");
         await next();
     }
 
@@ -504,7 +504,7 @@ public class MealsController(CmsDbContext db) : Controller
         {
             await Hr.SetAsync(db, Hr.MealRateKey, Hr.Num(rate), "Lunch price per meal (employee pays)");
             if (TimeSpan.TryParseExact(cutoff, @"hh\:mm", System.Globalization.CultureInfo.InvariantCulture, out var c))
-                await Hr.SetAsync(db, Portal.LunchCutoffKey, c.ToString(@"hh\:mm"), "Employees can change today's lunch until");
+                await Hr.SetAsync(db, EmployeeAccounts.LunchCutoffKey, c.ToString(@"hh\:mm"), "Employees can change today's lunch until");
             await db.SaveChangesAsync();
             TempData["ok"] = rate == 0 ? "Lunch is now free (nothing is taken from salary)." : $"Employees now pay {Hr.Money(rate)} per lunch. Click “Prepare payroll” on the Salary page to refresh unpaid salaries.";
         }

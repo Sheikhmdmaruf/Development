@@ -16,10 +16,10 @@ else
             {
                 var tone = Hr.LetterTone(l.Kind);
                 <tr>
-                    <td><a class="title" href="/portal/letter/@l.Id" style="@(l.ReadAt == null ? "" : "font-weight:500")">@l.Subject</a>@if (l.ReadAt == null) { <span class="pill accent" style="margin-left:8px">New</span> }</td>
+                    <td><a class="title" href="/letter/@l.Id" style="@(l.ReadAt == null ? "" : "font-weight:500")">@l.Subject</a>@if (l.ReadAt == null) { <span class="pill accent" style="margin-left:8px">New</span> }</td>
                     <td><span class="pill @(tone == "good" ? "ok" : tone == "bad" ? "bad" : "")">@Hr.LetterName(l.Kind)</span></td>
                     <td style="white-space:nowrap">@l.IssuedOn.ToString("d MMM yyyy")</td>
-                    <td><div class="actions"><a class="btn sm" href="/portal/letter/@l.Id">Read</a></div></td>
+                    <td><div class="actions"><a class="btn sm" href="/letter/@l.Id">Read</a></div></td>
                 </tr>
             }
             </tbody>

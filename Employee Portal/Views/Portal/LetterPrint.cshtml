@@ -1,0 +1,24 @@
+@model EmployeeLetter
+@{ Layout = null; }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@Model.Subject · @Model.Employee!.FullName</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/hr.css" asp-append-version="true" />
+    <style>
+        body{margin:0;background:#EDEBE6;padding:24px 16px 40px}
+        .bar{max-width:800px;margin:0 auto 12px;display:flex;justify-content:flex-end;gap:8px}
+        .bar a,.bar button{font:600 14px Inter,system-ui,sans-serif;border:1px solid #ccc;background:#fff;border-radius:9px;padding:8px 14px;cursor:pointer;color:#1b1b1b;text-decoration:none}
+        .bar button{background:#1b1b1b;color:#fff;border-color:#1b1b1b}
+        .letter-paper{box-shadow:0 10px 40px rgba(0,0,0,.12)}
+        @@media print{body{background:#fff;padding:0}.bar{display:none}}
+    </style>
+</head>
+<body>
+    <div class="bar"><a href="@(ViewBag.Back as string ?? "/letter/" + Model.Id)">Back</a><button onclick="print()">Print / Save PDF</button></div>
+    <partial name="_LetterPaper" model="Model" />
+</body>
+</html>

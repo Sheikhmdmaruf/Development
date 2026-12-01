@@ -1,6 +1,8 @@
 @model PortfolioCms.Controllers.EmployeeProfileVm
+@inject IConfiguration Config
 @{
     var e = Model.Employee;
+    var portalUrl = Config["Cms:PortalUrl"] ?? "http://localhost:5181";
     ViewData["Title"] = e.FullName;
     var year = DateTime.Today.Year;
     var left = e.LeaveDaysPerYear - Model.LeaveUsed;
@@ -60,7 +62,7 @@
                     <div class="portal-pw">
                         <div class="muted small">Give these to @e.FullName.Split(' ')[0] — the password is shown only once:</div>
                         <dl class="kv tight" style="margin-top:8px">
-                            <dt>Website</dt><dd><code>@($"{Context.Request.Scheme}://{Context.Request.Host}/portal")</code></dd>
+                            <dt>Website</dt><dd><code>@portalUrl</code></dd>
                             <dt>Log in with</dt><dd><code>@(string.IsNullOrEmpty(e.Code) ? e.Email : e.Code)</code></dd>
                             <dt>Temporary password</dt><dd><code style="font-size:15px;font-weight:700">@pw</code></dd>
                         </dl>
@@ -69,7 +71,7 @@
                 }
                 @if (e.PortalEnabled)
                 {
-                    <span class="muted small">Logs in with <b>@(string.Join(" or ", new[] { e.Code, e.Email }.Where(x => !string.IsNullOrEmpty(x))))</b> at <code>/portal</code>.</span>
+                    <span class="muted small">Logs in with <b>@(string.Join(" or ", new[] { e.Code, e.Email }.Where(x => !string.IsNullOrEmpty(x))))</b> at <a href="@portalUrl" target="_blank" rel="noopener"><code>@portalUrl</code></a>.</span>
                     <span class="muted small">Last login: @(e.PortalLastLoginAt?.ToLocalTime().ToString("d MMM yyyy, HH:mm") ?? "never")@(e.PortalMustChangePassword ? " · hasn't set own password yet" : "")</span>
                     <div class="actions" style="justify-content:flex-start">
                         <form asp-antiforgery="true" method="post" action="/employees/portalaccess/@e.Id" class="inline" data-confirm="A new temporary password will be made and their current password stops working. They'll be logged out." data-confirm-title="Reset password?" data-confirm-ok="Reset password"><button class="btn sm">Reset password</button></form>

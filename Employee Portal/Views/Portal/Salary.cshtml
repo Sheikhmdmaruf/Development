@@ -32,7 +32,7 @@ else
                     <td class="money hide-sm">@Hr.Money(s.Deduction + s.MealDeduction)<div class="sub" style="text-align:right">incl. lunch @Hr.Money(s.MealDeduction)</div></td>
                     <td class="money net">@Hr.Money(s.Net)</td>
                     <td>@if (s.Status == "paid") { <span class="pill ok">Paid @s.PaidOn?.ToString("d MMM")</span> } else { <span class="pill warn">Not paid yet</span> }</td>
-                    <td><div class="actions"><a class="btn sm" href="/portal/payslip/@s.Id" target="_blank">Payslip</a></div></td>
+                    <td><div class="actions"><a class="btn sm" href="/payslip/@s.Id" target="_blank">Payslip</a></div></td>
                 </tr>
             }
             </tbody>

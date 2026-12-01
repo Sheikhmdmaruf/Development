@@ -16,7 +16,7 @@
         <field for="BirthDate" span="4" kind="date" />
         <div class="f s4">
             <label for="BloodGroup">Blood group</label>
-            <select id="BloodGroup" name="BloodGroup">@Html.Raw(Ui.Options(PortfolioCms.Controllers.PortalController.BloodGroups.Select(b => (b, b == "" ? "Not set" : b)), Model.BloodGroup))</select>
+            <select id="BloodGroup" name="BloodGroup">@Html.Raw(Ui.Options(Hr.BloodGroupOptions, Model.BloodGroup))</select>
         </div>
         <field for="EmergencyContact" span="4" placeholder="Name, relation, phone" />
         <field for="Address" kind="area" rows="2" />

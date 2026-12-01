@@ -50,6 +50,9 @@ public static class Hr
 
     public static string LeaveName(string t) => LeaveTypes.FirstOrDefault(x => x.Value == t).Text ?? t;
 
+    public static readonly string[] BloodGroups = ["", "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
+    public static IEnumerable<(string, string)> BloodGroupOptions => BloodGroups.Select(b => (b, b == "" ? "Not set" : b));
+
     public static readonly (string Value, string Text)[] PayMethods = [("Bank", "Bank transfer"), ("bKash", "bKash"), ("Nagad", "Nagad"), ("Cash", "Cash"), ("Cheque", "Cheque")];
 
     /// <summary>Letter kinds. Tone: good (green), bad (red) or neutral.</summary>

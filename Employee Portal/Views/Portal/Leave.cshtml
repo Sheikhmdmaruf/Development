@@ -21,7 +21,7 @@
             </div>
         </div>
 
-        <form asp-antiforgery="true" method="post" action="/portal/applyleave" class="panel" id="apply">
+        <form asp-antiforgery="true" method="post" action="/applyleave" class="panel" id="apply">
             <div class="panel-head"><h2>Apply for leave</h2></div>
             <div class="panel-body form-grid">
                 <div class="f"><label for="type">Type</label><select id="type" name="type">@Html.Raw(Ui.Options(Hr.LeaveTypes, "casual"))</select></div>
@@ -50,7 +50,7 @@
                             <td><span class="pill @Pill(l.Status)">@(l.Status == "pending" ? "Waiting" : char.ToUpper(l.Status[0]) + l.Status[1..])</span></td>
                             <td>@if (l.Status == "pending")
                                 {
-                                    <form asp-antiforgery="true" method="post" action="/portal/cancelleave/@l.Id" class="inline" data-confirm="Your application for @l.From.ToString("d MMM")@(l.Days > 1 ? " – " + l.To.ToString("d MMM") : "") will be withdrawn." data-confirm-title="Cancel this application?" data-confirm-ok="Cancel application" data-danger>
+                                    <form asp-antiforgery="true" method="post" action="/cancelleave/@l.Id" class="inline" data-confirm="Your application for @l.From.ToString("d MMM")@(l.Days > 1 ? " – " + l.To.ToString("d MMM") : "") will be withdrawn." data-confirm-title="Cancel this application?" data-confirm-ok="Cancel application" data-danger>
                                         <button class="btn sm">Cancel</button>
                                     </form>
                                 }</td>

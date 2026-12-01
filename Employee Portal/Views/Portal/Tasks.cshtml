@@ -27,7 +27,7 @@ else
             var list = Sorted(Model.Where(t => t.Status == s.Value)).ToList();
             <section class="col" data-status="@s.Value" aria-label="@s.Text">
                 <div class="col-head"><span class="dot"></span>@s.Text <span class="n">@list.Count</span></div>
-                @foreach (var t in list) { <partial name="_TaskCard" model='(t, "/portal/task/" + t.Id, t.NewForEmployee, false, false)' /> }
+                @foreach (var t in list) { <partial name="_TaskCard" model='(t, "/task/" + t.Id, t.NewForEmployee, false, false)' /> }
                 @if (list.Count == 0) { <div class="col-empty">Nothing here</div> }
             </section>
         }

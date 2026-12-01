@@ -1,4 +1,4 @@
-@model PortfolioCms.Controllers.PortalHomeVm
+@model EmployeePortal.Controllers.PortalHomeVm
 @{
     var me = (Employee)ViewBag.Me;
     ViewData["Title"] = "Home";
@@ -18,18 +18,18 @@
         <p class="muted">@(string.IsNullOrEmpty(me.Designation) ? "" : me.Designation + " · ")@(string.IsNullOrEmpty(me.Department) ? "" : me.Department + " · ")@(string.IsNullOrEmpty(me.Code) ? "" : me.Code)</p>
     </div>
     <div class="actions">
-        <a class="btn" href="/portal/profile">Update my details</a>
-        <a class="btn primary" href="/portal/leave#apply">Apply for leave</a>
+        <a class="btn" href="/profile">Update my details</a>
+        <a class="btn primary" href="/leave#apply">Apply for leave</a>
     </div>
 </div>
 
 <div class="hr-kpis">
-    <a class="panel kpi" href="/portal/leave">
+    <a class="panel kpi" href="/leave">
         <div class="kpi-top">Leave left @DateTime.Today.Year <span class="kpi-ico">@Html.Raw($"<svg {svg}><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/></svg>")</span></div>
         <div class="kpi-val" style="@(left < 0 ? "color:var(--danger)" : "")">@left <span class="muted" style="font-size:15px;font-weight:500">days</span></div>
         <div class="kpi-cap"><b>@Model.LeaveUsed</b> of @me.LeaveDaysPerYear used</div>
     </a>
-    <a class="panel kpi" href="/portal/salary">
+    <a class="panel kpi" href="/salary">
         <div class="kpi-top">Last salary <span class="kpi-ico ok">@Html.Raw($"<svg {svg}><rect x=\"2\" y=\"6\" width=\"20\" height=\"12\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2.5\"/></svg>")</span></div>
         @if (Model.LastSalary is SalaryPayment s)
         {
@@ -38,12 +38,12 @@
         }
         else { <div class="kpi-val">—</div><div class="kpi-cap">No salary records yet</div> }
     </a>
-    <a class="panel kpi" href="/portal/lunch">
+    <a class="panel kpi" href="/lunch">
         <div class="kpi-top">Lunch this month <span class="kpi-ico">@Html.Raw($"<svg {svg}><path d=\"M4 3v8a3 3 0 0 0 6 0V3M7 3v18M17 3c-2 0-3 2.5-3 6s1 4 3 4v8\"/></svg>")</span></div>
         <div class="kpi-val">@Model.MealsThisMonth</div>
         <div class="kpi-cap">@(Model.MealRate > 0 ? Hr.Money(Model.MealsThisMonth * Model.MealRate) + " from salary" : "Lunch is free")</div>
     </a>
-    <a class="panel kpi" href="/portal/letters">
+    <a class="panel kpi" href="/letters">
         <div class="kpi-top">New letters <span class="kpi-ico warm">@Html.Raw($"<svg {svg}><path d=\"M4 4h16v16H4z\"/><path d=\"m4 7 8 6 8-6\"/></svg>")</span></div>
         <div class="kpi-val">@((int)ViewBag.UnreadLetters)</div>
         <div class="kpi-cap">from the office</div>
@@ -52,11 +52,11 @@
 
 <div class="grid2">
     <div class="panel">
-        <div class="panel-head"><h2>Today's lunch</h2><a class="btn sm" href="/portal/lunch">Plan my month</a></div>
+        <div class="panel-head"><h2>Today's lunch</h2><a class="btn sm" href="/lunch">Plan my month</a></div>
         <div class="panel-body lunch-today">
             @if (!me.LunchEnabled)
             {
-                <span class="muted">Office lunch is off for you. <a href="/portal/settings">Turn it on</a></span>
+                <span class="muted">Office lunch is off for you. <a href="/settings">Turn it on</a></span>
             }
             else if (Model.OnLeaveToday)
             {
@@ -70,10 +70,10 @@
                 </div>
                 @if (Model.LunchTodayEditable)
                 {
-                    <form asp-antiforgery="true" method="post" action="/portal/lunchday" class="inline">
+                    <form asp-antiforgery="true" method="post" action="/lunchday" class="inline">
                         <input type="hidden" name="date" value="@DateTime.Today.ToString("yyyy-MM-dd")" />
                         <input type="hidden" name="take" value="@(Model.LunchToday ? "false" : "true")" />
-                        <input type="hidden" name="back" value="/portal" />
+                        <input type="hidden" name="back" value="/" />
                         <button class="btn @(Model.LunchToday ? "" : "primary")">@(Model.LunchToday ? "Skip today's lunch" : "Book lunch for today")</button>
                     </form>
                 }
@@ -82,8 +82,8 @@
     </div>
 
     <div class="panel">
-        <div class="panel-head"><h2>My leave</h2><a class="btn sm" href="/portal/leave">All leave</a></div>
-        @if (Model.OpenLeaves.Count == 0) { <div class="empty" style="padding:24px">No upcoming leave. <a href="/portal/leave#apply">Apply</a></div> }
+        <div class="panel-head"><h2>My leave</h2><a class="btn sm" href="/leave">All leave</a></div>
+        @if (Model.OpenLeaves.Count == 0) { <div class="empty" style="padding:24px">No upcoming leave. <a href="/leave#apply">Apply</a></div> }
         else
         {
             <div class="table-wrap"><table class="table"><tbody>
@@ -100,7 +100,7 @@
 </div>
 
 <div class="panel" style="margin-top:16px">
-    <div class="panel-head"><h2>My tasks</h2><a class="btn sm" href="/portal/tasks">All tasks</a></div>
+    <div class="panel-head"><h2>My tasks</h2><a class="btn sm" href="/tasks">All tasks</a></div>
     @if (Model.Tasks.Count == 0) { <div class="empty" style="padding:24px">No open tasks. Nice work!</div> }
     else
     {
@@ -108,7 +108,7 @@
         @foreach (var t in Model.Tasks)
         {
             <tr>
-                <td><a class="title" href="/portal/task/@t.Id">@t.Title</a>@if (t.NewForEmployee) { <span class="pill accent" style="margin-left:8px">New</span> }@if (!string.IsNullOrEmpty(t.Label)) { <div class="sub">@t.Label</div> }</td>
+                <td><a class="title" href="/task/@t.Id">@t.Title</a>@if (t.NewForEmployee) { <span class="pill accent" style="margin-left:8px">New</span> }@if (!string.IsNullOrEmpty(t.Label)) { <div class="sub">@t.Label</div> }</td>
                 <td style="white-space:nowrap;@(t.IsOverdue ? "color:var(--danger);font-weight:600" : "")" class="muted small">@Tasks.DueText(t)</td>
                 <td style="text-align:right"><span class="pill @Tasks.StatusPill(t.Status)">@Tasks.StatusName(t.Status)</span></td>
             </tr>
@@ -118,7 +118,7 @@
 </div>
 
 <div class="panel" style="margin-top:16px">
-    <div class="panel-head"><h2>Letters from the office</h2><a class="btn sm" href="/portal/letters">All letters</a></div>
+    <div class="panel-head"><h2>Letters from the office</h2><a class="btn sm" href="/letters">All letters</a></div>
     @if (Model.Letters.Count == 0) { <div class="empty" style="padding:24px">No letters yet.</div> }
     else
     {
@@ -127,7 +127,7 @@
         {
             var tone = Hr.LetterTone(l.Kind);
             <tr>
-                <td><a class="title" href="/portal/letter/@l.Id">@l.Subject</a>@if (l.ReadAt == null) { <span class="pill accent" style="margin-left:8px">New</span> }<div class="sub">@l.IssuedOn.ToString("d MMMM yyyy")</div></td>
+                <td><a class="title" href="/letter/@l.Id">@l.Subject</a>@if (l.ReadAt == null) { <span class="pill accent" style="margin-left:8px">New</span> }<div class="sub">@l.IssuedOn.ToString("d MMMM yyyy")</div></td>
                 <td style="text-align:right"><span class="pill @(tone == "good" ? "ok" : tone == "bad" ? "bad" : "")">@Hr.LetterName(l.Kind)</span></td>
             </tr>
         }

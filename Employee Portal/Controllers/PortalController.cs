@@ -8,9 +8,10 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using PortfolioCms.Data;
 using PortfolioCms.Infrastructure;
+using EmployeePortal.Infrastructure;
 using PortfolioCms.Models;
 
-namespace PortfolioCms.Controllers;
+namespace EmployeePortal.Controllers;
 
 public class PortalHomeVm
 {
@@ -39,26 +40,25 @@ public class PortalLunchVm
 public record PortalProfileForm(string? Phone, string? Email, string? Address, string? EmergencyContact, DateTime? BirthDate, string? BloodGroup);
 
 /// <summary>
-/// Employee platform at /portal: each employee logs in to see and update their own details, apply for leave,
+/// The Employee Portal (its own app, http://localhost:5181): each employee logs in to see and update their own details, apply for leave,
 /// see salary and payslips, choose lunch days, read letters, and change their settings. They only ever see their own records.
 /// </summary>
-[EmployeePortal]
-public class PortalController(CmsDbContext db, IWebHostEnvironment env) : Controller
+public class PortalController(CmsDbContext db, IWebHostEnvironment env, IConfiguration config) : Controller
 {
     /// <summary>The logged-in employee (loaded for every page except login).</summary>
     Employee Me = null!;
+    string CmsRoot => PortalSite.CmsWebRoot(config, env);
 
     static readonly string[] AllowedWhileMustChange = [nameof(Settings), nameof(Password), nameof(Logout), nameof(Login)];
-    public static readonly string[] BloodGroups = ["", "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 
     public override async Task OnActionExecutionAsync(ActionExecutingContext ctx, ActionExecutionDelegate next)
     {
         var action = (string?)ctx.RouteData.Values["action"] ?? "";
         ViewBag.Company = await Hr.CompanyAsync(db);
-        if (int.TryParse(User.FindFirst(Portal.IdClaim)?.Value, out var id))
+        if (int.TryParse(User.FindFirst(PortalSite.IdClaim)?.Value, out var id))
         {
             Me = (await db.Employees.FirstOrDefaultAsync(e => e.Id == id))!;
-            if (Me is null) { ctx.Result = Redirect("/portal/login"); return; }
+            if (Me is null) { ctx.Result = Redirect("/login"); return; }
             ViewBag.Me = Me;
             ViewBag.UnreadLetters = await db.EmployeeLetters.CountAsync(l => l.EmployeeId == id && l.ReadAt == null);
             ViewBag.NewTasks = await db.WorkTasks.CountAsync(t => t.EmployeeId == id && t.LastActivityBy == "admin" && (t.EmployeeSeenAt == null || t.LastActivityAt > t.EmployeeSeenAt));
@@ -77,7 +77,7 @@ public class PortalController(CmsDbContext db, IWebHostEnvironment env) : Contro
     [AllowAnonymous]
     public async Task<IActionResult> Login(string? returnUrl)
     {
-        if ((await HttpContext.AuthenticateAsync(Portal.Scheme)).Succeeded) return RedirectToAction(nameof(Index));
+        if ((await HttpContext.AuthenticateAsync(PortalSite.Scheme)).Succeeded) return RedirectToAction(nameof(Index));
         ViewBag.ReturnUrl = returnUrl;
         return View();
     }
@@ -87,7 +87,7 @@ public class PortalController(CmsDbContext db, IWebHostEnvironment env) : Contro
     {
         var u = (userName ?? "").Trim();
         var e = u.Length == 0 ? null : await db.Employees.FirstOrDefaultAsync(x => (x.Code == u || x.Email == u) && x.PortalEnabled && x.Status == "active");
-        if (e is null || !Portal.Verify(e, password ?? ""))
+        if (e is null || !EmployeeAccounts.Verify(e, password ?? ""))
         {
             ViewBag.Error = "Wrong ID / email or password. If you forgot your password, ask the office to reset it.";
             ViewBag.UserName = u;
@@ -99,20 +99,20 @@ public class PortalController(CmsDbContext db, IWebHostEnvironment env) : Contro
         await db.SaveChangesAsync();
         await SignInAsync(e);
         if (e.PortalMustChangePassword) return RedirectToAction(nameof(Settings));
-        return Url.IsLocalUrl(returnUrl) && returnUrl!.StartsWith("/portal", StringComparison.OrdinalIgnoreCase) ? Redirect(returnUrl) : RedirectToAction(nameof(Index));
+        return Url.IsLocalUrl(returnUrl) ? Redirect(returnUrl) : RedirectToAction(nameof(Index));
     }
 
     [HttpPost]
     public async Task<IActionResult> Logout()
     {
-        await HttpContext.SignOutAsync(Portal.Scheme);
+        await HttpContext.SignOutAsync(PortalSite.Scheme);
         return RedirectToAction(nameof(Login));
     }
 
-    Task SignInAsync(Employee e) => HttpContext.SignInAsync(Portal.Scheme,
+    Task SignInAsync(Employee e) => HttpContext.SignInAsync(PortalSite.Scheme,
         new ClaimsPrincipal(new ClaimsIdentity(
-            [new Claim(ClaimTypes.Name, e.FullName), new Claim(Portal.IdClaim, e.Id.ToString()), new Claim(Portal.StampClaim, e.PortalStamp ?? "")],
-            Portal.Scheme)),
+            [new Claim(ClaimTypes.Name, e.FullName), new Claim(PortalSite.IdClaim, e.Id.ToString()), new Claim(PortalSite.StampClaim, e.PortalStamp ?? "")],
+            PortalSite.Scheme)),
         new AuthenticationProperties { IsPersistent = true });
 
     // ───────── Home ─────────
@@ -122,7 +122,7 @@ public class PortalController(CmsDbContext db, IWebHostEnvironment env) : Contro
         var today = DateTime.Today;
         var month = new DateTime(today.Year, today.Month, 1);
         var leaves = await db.LeaveRequests.AsNoTracking().Where(l => l.EmployeeId == Me.Id).ToListAsync();
-        var cutoff = await Portal.LunchCutoffAsync(db);
+        var cutoff = await EmployeeAccounts.LunchCutoffAsync(db);
         return View(new PortalHomeVm
         {
             LeaveUsed = Hr.LeaveUsed(leaves, today.Year),
@@ -132,7 +132,7 @@ public class PortalController(CmsDbContext db, IWebHostEnvironment env) : Contro
             MealsThisMonth = await db.MealEntries.Where(m => m.EmployeeId == Me.Id && m.Date >= month && m.Date < month.AddMonths(1)).SumAsync(m => (int?)m.Count) ?? 0,
             MealRate = await Hr.MealRateAsync(db),
             LunchToday = await db.MealEntries.AnyAsync(m => m.EmployeeId == Me.Id && m.Date == today && m.Count > 0),
-            LunchTodayEditable = Portal.LunchEditable(today, cutoff),
+            LunchTodayEditable = EmployeeAccounts.LunchEditable(today, cutoff),
             Cutoff = cutoff,
             Letters = await db.EmployeeLetters.AsNoTracking().Where(l => l.EmployeeId == Me.Id).OrderByDescending(l => l.IssuedOn).ThenByDescending(l => l.Id).Take(4).ToListAsync(),
             Tasks = await db.WorkTasks.AsNoTracking().Where(t => t.EmployeeId == Me.Id && t.Status != "done")
@@ -162,7 +162,7 @@ public class PortalController(CmsDbContext db, IWebHostEnvironment env) : Contro
         Me.Address = Cut(f.Address, 300);
         Me.EmergencyContact = Cut(f.EmergencyContact, 200);
         Me.BirthDate = f.BirthDate?.Date;
-        Me.BloodGroup = BloodGroups.Contains(f.BloodGroup ?? "") ? f.BloodGroup! : "";
+        Me.BloodGroup = Hr.BloodGroups.Contains(f.BloodGroup ?? "") ? f.BloodGroup! : "";
         Me.SelfUpdatedAt = Me.UpdatedAt = DateTime.UtcNow;
         await db.SaveChangesAsync();
         TempData["ok"] = "Your details are saved. The office can see the changes.";
@@ -172,9 +172,9 @@ public class PortalController(CmsDbContext db, IWebHostEnvironment env) : Contro
     [HttpPost, RequestSizeLimit(6 * 1024 * 1024)]
     public async Task<IActionResult> Photo(IFormFile? photo)
     {
-        var (url, error) = await Portal.SavePhotoAsync(photo, Me.Id, env);
+        var (url, error) = await PortalSite.SavePhotoAsync(photo, Me.Id, CmsRoot);
         if (error is not null) { TempData["err"] = error; return RedirectToAction(nameof(Profile)); }
-        Portal.DeleteOwnPhoto(Me.PhotoUrl, env);
+        PortalSite.DeleteOwnPhoto(Me.PhotoUrl, CmsRoot);
         Me.PhotoUrl = url;
         Me.SelfUpdatedAt = Me.UpdatedAt = DateTime.UtcNow;
         await db.SaveChangesAsync();
@@ -185,7 +185,7 @@ public class PortalController(CmsDbContext db, IWebHostEnvironment env) : Contro
     [HttpPost]
     public async Task<IActionResult> RemovePhoto()
     {
-        Portal.DeleteOwnPhoto(Me.PhotoUrl, env);
+        PortalSite.DeleteOwnPhoto(Me.PhotoUrl, CmsRoot);
         Me.PhotoUrl = null;
         Me.SelfUpdatedAt = Me.UpdatedAt = DateTime.UtcNow;
         await db.SaveChangesAsync();
@@ -255,8 +255,8 @@ public class PortalController(CmsDbContext db, IWebHostEnvironment env) : Contro
         var p = await db.SalaryPayments.AsNoTracking().Include(x => x.Employee).FirstOrDefaultAsync(x => x.Id == id && x.EmployeeId == Me.Id);
         if (p is null) return NotFound();
         ViewBag.Address = await Hr.GetAsync(db, Hr.AddressKey);
-        ViewBag.Back = "/portal/salary";
-        return View("~/Views/Salary/Slip.cshtml", p);
+        ViewBag.Back = "/salary";
+        return View("Payslip", p);
     }
 
     // ───────── Lunch ─────────
@@ -275,7 +275,7 @@ public class PortalController(CmsDbContext db, IWebHostEnvironment env) : Contro
             Counts = await db.MealEntries.AsNoTracking().Where(x => x.EmployeeId == Me.Id && x.Date >= m && x.Date < end).ToDictionaryAsync(x => x.Date.Day, x => x.Count),
             LeaveDays = days,
             Rate = await Hr.MealRateAsync(db),
-            Cutoff = await Portal.LunchCutoffAsync(db),
+            Cutoff = await EmployeeAccounts.LunchCutoffAsync(db),
         });
     }
 
@@ -284,9 +284,9 @@ public class PortalController(CmsDbContext db, IWebHostEnvironment env) : Contro
     public async Task<IActionResult> LunchDay(DateTime date, bool take, string? back)
     {
         var day = date.Date;
-        var cutoff = await Portal.LunchCutoffAsync(db);
+        var cutoff = await EmployeeAccounts.LunchCutoffAsync(db);
         if (!Me.LunchEnabled) TempData["err"] = "Office lunch is off for you. Turn it on in Settings first.";
-        else if (!Portal.LunchEditable(day, cutoff)) TempData["err"] = day == DateTime.Today ? $"Today's lunch can only be changed before {DateTime.Today.Add(cutoff):h:mm tt}. Please tell the office." : "Past days can't be changed.";
+        else if (!EmployeeAccounts.LunchEditable(day, cutoff)) TempData["err"] = day == DateTime.Today ? $"Today's lunch can only be changed before {DateTime.Today.Add(cutoff):h:mm tt}. Please tell the office." : "Past days can't be changed.";
         else if (day > DateTime.Today.AddDays(62)) TempData["err"] = "You can plan lunch up to two months ahead.";
         else
         {
@@ -296,7 +296,7 @@ public class PortalController(CmsDbContext db, IWebHostEnvironment env) : Contro
             await db.SaveChangesAsync();
             TempData["ok"] = take ? $"Lunch booked for {day:dddd d MMM}." : $"No lunch for you on {day:dddd d MMM}.";
         }
-        return Url.IsLocalUrl(back) && back!.StartsWith("/portal") ? Redirect(back) : RedirectToAction(nameof(Lunch), new { month = Hr.MonthKey(day) });
+        return Url.IsLocalUrl(back) ? Redirect(back) : RedirectToAction(nameof(Lunch), new { month = Hr.MonthKey(day) });
     }
 
     // ───────── Tasks ─────────
@@ -330,10 +330,10 @@ public class PortalController(CmsDbContext db, IWebHostEnvironment env) : Contro
     {
         var t = await db.WorkTasks.Include(x => x.Comments).FirstOrDefaultAsync(x => x.Id == id && x.EmployeeId == Me.Id);
         if (t is null) return NotFound();
-        if (Infrastructure.Tasks.SetStatus(t, status, "employee", Me.FullName))
+        if (PortfolioCms.Infrastructure.Tasks.SetStatus(t, status, "employee", Me.FullName))
         {
             await db.SaveChangesAsync();
-            TempData["ok"] = status == "review" ? "Sent for review. The office will check it." : $"Moved to {Infrastructure.Tasks.StatusName(status)}.";
+            TempData["ok"] = status == "review" ? "Sent for review. The office will check it." : $"Moved to {PortfolioCms.Infrastructure.Tasks.StatusName(status)}.";
         }
         return RedirectToAction(nameof(Task), new { id });
     }
@@ -348,10 +348,10 @@ public class PortalController(CmsDbContext db, IWebHostEnvironment env) : Contro
         else
         {
             t.Comments.Add(new TaskComment { AuthorType = "employee", AuthorName = Me.FullName, Body = body.Length > 4000 ? body[..4000] : body });
-            Infrastructure.Tasks.Touch(t, "employee");
+            PortfolioCms.Infrastructure.Tasks.Touch(t, "employee");
             await db.SaveChangesAsync();
         }
-        return Redirect($"/portal/task/{id}#comments");
+        return Redirect($"/task/{id}#comments");
     }
 
     /// <summary>Ticks or unticks a checklist item on one of my tasks.</summary>
@@ -361,9 +361,9 @@ public class PortalController(CmsDbContext db, IWebHostEnvironment env) : Contro
         var item = await db.TaskChecklistItems.Include(c => c.Task).FirstOrDefaultAsync(c => c.Id == id && c.Task!.EmployeeId == Me.Id);
         if (item?.Task is null) return NotFound();
         item.IsDone = !item.IsDone;
-        Infrastructure.Tasks.Touch(item.Task, "employee");
+        PortfolioCms.Infrastructure.Tasks.Touch(item.Task, "employee");
         await db.SaveChangesAsync();
-        return Redirect($"/portal/task/{item.WorkTaskId}#checklist");
+        return Redirect($"/task/{item.WorkTaskId}#checklist");
     }
 
     // ───────── Letters ─────────
@@ -385,8 +385,8 @@ public class PortalController(CmsDbContext db, IWebHostEnvironment env) : Contro
         var l = await db.EmployeeLetters.AsNoTracking().Include(x => x.Employee).FirstOrDefaultAsync(x => x.Id == id && x.EmployeeId == Me.Id);
         if (l is null) return NotFound();
         ViewBag.Address = await Hr.GetAsync(db, Hr.AddressKey);
-        ViewBag.Back = $"/portal/letter/{id}";
-        return View("~/Views/Letters/Print.cshtml", l);
+        ViewBag.Back = $"/letter/{id}";
+        return View("LetterPrint", l);
     }
 
     // ───────── Settings ─────────
@@ -396,12 +396,12 @@ public class PortalController(CmsDbContext db, IWebHostEnvironment env) : Contro
     [HttpPost]
     public async Task<IActionResult> Password(string? currentPassword, string? newPassword, string? confirmPassword)
     {
-        var error = !Portal.Verify(Me, currentPassword ?? "") ? "Your current password is wrong."
-            : Portal.PasswordProblem(newPassword, confirmPassword)
+        var error = !EmployeeAccounts.Verify(Me, currentPassword ?? "") ? "Your current password is wrong."
+            : EmployeeAccounts.PasswordProblem(newPassword, confirmPassword)
             ?? (newPassword == currentPassword ? "Choose a new password that's different from the old one." : null);
         if (error is not null) { TempData["err"] = error; return RedirectToAction(nameof(Settings)); }
         var first = Me.PortalMustChangePassword;
-        Me.PortalPasswordHash = Portal.Hash(Me, newPassword!);
+        Me.PortalPasswordHash = EmployeeAccounts.Hash(Me, newPassword!);
         Me.PortalMustChangePassword = false;
         Me.PortalStamp = Guid.NewGuid().ToString("N"); // other devices are logged out
         await db.SaveChangesAsync();

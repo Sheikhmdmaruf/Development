@@ -1,0 +1,27 @@
+@model EmployeeLetter
+@{
+    var e = Model.Employee!;
+    var company = (string)ViewBag.Company;
+    var address = (string)ViewBag.Address;
+}
+<div class="letter-paper">
+    <div class="lh">
+        <b>@company</b>
+        @if (!string.IsNullOrWhiteSpace(address)) { <span>@address</span> }
+    </div>
+    <div style="display:flex;justify-content:space-between;gap:16px;margin-bottom:22px">
+        <div class="to">
+            <b>@e.FullName</b><br />
+            @if (!string.IsNullOrEmpty(e.Designation)) { @e.Designation<br /> }
+            @if (!string.IsNullOrEmpty(e.Department)) { @e.Department<br /> }
+            @if (!string.IsNullOrEmpty(e.Code)) { <span>ID: @e.Code</span> }
+        </div>
+        <div>Date: @Model.IssuedOn.ToString("d MMMM yyyy")</div>
+    </div>
+    <div class="subj">Subject: @Model.Subject</div>
+    <div class="body">@Model.Body</div>
+    <div class="sign">
+        <div class="line"></div>
+        <b>Management</b><br />@company
+    </div>
+</div>
