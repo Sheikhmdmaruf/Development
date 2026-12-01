@@ -102,7 +102,7 @@
   const modal = document.querySelector('[data-confirm-modal]');
   const KINDS = { projects: 'Project', services: 'Service', posts: 'Blog post', reviews: 'Review', faq: 'FAQ question',
     tools: 'Tool', experience: 'Experience', social: 'Social link', inbox: 'Message', media: 'Image',
-    employees: 'Employee', salary: 'Salary row', leave: 'Leave application', letters: 'Letter' };
+    employees: 'Employee', salary: 'Salary row', leave: 'Leave application', letters: 'Letter', tasks: 'Task' };
   let pendingForm = null, lastFocus = null;
   const $ = s => modal.querySelector(s);
 

@@ -1,0 +1,98 @@
+@model PortfolioCms.Controllers.TaskListVm
+@{
+    ViewData["Title"] = "Tasks";
+    const string svg = "viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"";
+    string Qs(string view) => $"?view={view}&employee={Model.Employee}&priority={Model.Priority}&label={Uri.EscapeDataString(Model.Label ?? "")}&q={Uri.EscapeDataString(Model.Q ?? "")}";
+    var prioRank = new Dictionary<string, int> { ["urgent"] = 0, ["high"] = 1, ["normal"] = 2, ["low"] = 3 };
+    IEnumerable<WorkTask> Sorted(IEnumerable<WorkTask> l) => l.OrderBy(t => prioRank.GetValueOrDefault(t.Priority, 2)).ThenBy(t => t.DueDate ?? DateTime.MaxValue).ThenByDescending(t => t.UpdatedAt);
+}
+<link rel="stylesheet" href="~/css/hr.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/tasks.css" asp-append-version="true" />
+<div class="head">
+    <div><div class="crumb">Company</div><h1>Tasks <span class="muted" style="font-weight:400">· @Model.Open open</span></h1></div>
+    <div class="actions">
+        <div class="seg">
+            <a class="@(Model.View == "board" ? "on" : "")" href="/tasks@(Qs("board"))">Board</a>
+            <a class="@(Model.View == "list" ? "on" : "")" href="/tasks@(Qs("list"))">List</a>
+        </div>
+        <a class="btn primary" href="/tasks/create">@Html.Raw($"<svg {svg}><path d=\"M12 5v14M5 12h14\"/></svg>")New task</a>
+    </div>
+</div>
+
+<div class="hr-kpis">
+    <div class="panel kpi"><div class="kpi-top">Open tasks</div><div class="kpi-val">@Model.Open</div><div class="kpi-cap">To do + in progress + review</div></div>
+    <div class="panel kpi"><div class="kpi-top">Overdue</div><div class="kpi-val" style="@(Model.Overdue > 0 ? "color:var(--danger)" : "")">@Model.Overdue</div><div class="kpi-cap">Past the due date, not done</div></div>
+    <div class="panel kpi"><div class="kpi-top">Ready for review</div><div class="kpi-val" style="@(Model.Review > 0 ? "color:var(--accent)" : "")">@Model.Review</div><div class="kpi-cap">Waiting for you to check</div></div>
+    <div class="panel kpi"><div class="kpi-top">Done this week</div><div class="kpi-val" style="color:var(--ok)">@Model.DoneThisWeek</div><div class="kpi-cap">Last 7 days</div></div>
+</div>
+
+<form method="get" action="/tasks" class="toolbar">
+    <input type="hidden" name="view" value="@Model.View" />
+    <div class="filters">
+        <select name="employee" aria-label="Assignee" onchange="this.form.submit()">
+            <option value="">Everyone</option>
+            <option value="0" selected="@(Model.Employee == 0)">Unassigned</option>
+            @foreach (var e in Model.Employees) { <option value="@e.Id" selected="@(Model.Employee == e.Id)">@e.FullName</option> }
+        </select>
+        <select name="priority" aria-label="Priority" onchange="this.form.submit()">
+            <option value="">Any priority</option>
+            @foreach (var p in Tasks.Priorities) { <option value="@p.Value" selected="@(Model.Priority == p.Value)">@p.Text</option> }
+        </select>
+        @if (Model.Labels.Count > 0)
+        {
+            <select name="label" aria-label="Label" onchange="this.form.submit()">
+                <option value="">Any label</option>
+                @foreach (var l in Model.Labels) { <option value="@l" selected="@(Model.Label == l)">@l</option> }
+            </select>
+        }
+        @if (Model.View == "list") { <label class="check" style="font-size:13px"><input type="checkbox" name="done" value="true" @(Model.ShowDone ? "checked" : "") onchange="this.form.submit()" /> Show done</label> }
+    </div>
+    <div class="filters">
+        <input type="search" name="q" value="@Model.Q" placeholder="Search tasks…" aria-label="Search tasks" />
+        <button class="btn">Search</button>
+        @if (Model.Employee != null || !string.IsNullOrEmpty(Model.Priority) || !string.IsNullOrEmpty(Model.Label) || !string.IsNullOrEmpty(Model.Q)) { <a class="btn" href="/tasks?view=@Model.View">Clear</a> }
+    </div>
+</form>
+
+@if (Model.View == "board")
+{
+    <div class="board" data-board>
+        @foreach (var s in Tasks.Statuses)
+        {
+            var list = Sorted(Model.Tasks.Where(t => t.Status == s.Value)).ToList();
+            <section class="col" data-status="@s.Value" aria-label="@s.Text">
+                <div class="col-head"><span class="dot"></span>@s.Text <span class="n">@list.Count</span>@if (s.Value != "done") { <a class="btn sm icon" href="/tasks/create?status=@s.Value" title="New task in @s.Text" aria-label="New task in @s.Text">+</a> }</div>
+                @foreach (var t in list) { <partial name="_TaskCard" model='(t, "/tasks/details/" + t.Id, t.NewForAdmin, true, true)' /> }
+                <div class="col-empty" @(list.Count > 0 ? "hidden" : "")>@(s.Value == "done" ? "Finished tasks from the last 30 days" : "Drop a task here")</div>
+            </section>
+        }
+    </div>
+    <p class="muted small" style="margin-top:10px">Drag a card to another column to change its status. Cards with a green outline have new activity from the employee.</p>
+}
+else if (Model.Tasks.Count == 0)
+{
+    <div class="panel empty">No tasks here. <a href="/tasks/create">Create a task</a></div>
+}
+else
+{
+    <div class="panel table-wrap">
+        <table class="table">
+            <thead><tr><th>Task</th><th>Assignee</th><th>Status</th><th>Priority</th><th>Due</th><th class="hide-sm">Progress</th></tr></thead>
+            <tbody>
+            @foreach (var t in Sorted(Model.Tasks))
+            {
+                var done = t.Checklist.Count(c => c.IsDone);
+                <tr>
+                    <td><a class="title" href="/tasks/details/@t.Id">@t.Title</a>@if (t.NewForAdmin) { <span class="pill accent" style="margin-left:8px">New</span> }@if (!string.IsNullOrEmpty(t.Label)) { <div class="sub">@t.Label</div> }</td>
+                    <td>@if (t.Employee is not null) { <div class="cell-flex"><partial name="_EmpAvatar" model="(t.Employee.FullName, t.Employee.PhotoUrl, false)" /><span>@t.Employee.FullName</span></div> } else { <span class="muted">Unassigned</span> }</td>
+                    <td><span class="pill @Tasks.StatusPill(t.Status)">@Tasks.StatusName(t.Status)</span></td>
+                    <td><span class="pill @Tasks.PriorityPill(t.Priority)">@Tasks.PriorityName(t.Priority)</span></td>
+                    <td style="white-space:nowrap" class="@(t.IsOverdue ? "tc-due late" : "")">@(t.DueDate is null ? "—" : Tasks.DueText(t))</td>
+                    <td class="hide-sm">@if (t.Checklist.Count > 0) { <span class="muted small">@done/@t.Checklist.Count</span> } else { <span class="muted">—</span> }</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+<script src="~/js/tasks.js" asp-append-version="true"></script>

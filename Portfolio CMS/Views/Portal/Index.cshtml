@@ -100,6 +100,24 @@
 </div>
 
 <div class="panel" style="margin-top:16px">
+    <div class="panel-head"><h2>My tasks</h2><a class="btn sm" href="/portal/tasks">All tasks</a></div>
+    @if (Model.Tasks.Count == 0) { <div class="empty" style="padding:24px">No open tasks. Nice work!</div> }
+    else
+    {
+        <div class="table-wrap"><table class="table"><tbody>
+        @foreach (var t in Model.Tasks)
+        {
+            <tr>
+                <td><a class="title" href="/portal/task/@t.Id">@t.Title</a>@if (t.NewForEmployee) { <span class="pill accent" style="margin-left:8px">New</span> }@if (!string.IsNullOrEmpty(t.Label)) { <div class="sub">@t.Label</div> }</td>
+                <td style="white-space:nowrap;@(t.IsOverdue ? "color:var(--danger);font-weight:600" : "")" class="muted small">@Tasks.DueText(t)</td>
+                <td style="text-align:right"><span class="pill @Tasks.StatusPill(t.Status)">@Tasks.StatusName(t.Status)</span></td>
+            </tr>
+        }
+        </tbody></table></div>
+    }
+</div>
+
+<div class="panel" style="margin-top:16px">
     <div class="panel-head"><h2>Letters from the office</h2><a class="btn sm" href="/portal/letters">All letters</a></div>
     @if (Model.Letters.Count == 0) { <div class="empty" style="padding:24px">No letters yet.</div> }
     else

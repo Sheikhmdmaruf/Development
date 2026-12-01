@@ -22,6 +22,7 @@ From the dashboard you manage everything on the website:
 
 | Page | What it does |
 |---|---|
+| Tasks | Give work to employees: title, description, assignee, priority (low → urgent), due date, label (client / project) and a checklist. **Board** (To do · In progress · Ready for review · Done — drag cards between columns) or **List** with filters (person, priority, label, search). Each task has a page with status buttons, checklist, comments and a history of every change. Overdue tasks are red; tasks with news from the employee get a green outline and a count in the menu |
 | Employees | Employee profiles: photo, ID, designation, department, contact, joining date, basic salary + allowance, paid-leave days per year, bank/bKash account, private notes. Active / Former filter and search. The profile page shows salary history, leave balance for the year, this month's lunch meals and all letters |
 | Salary | Monthly payroll sheet. **Prepare payroll** adds every active employee (basic + allowance, lunch cost from the lunch sheet). Edit bonus / deductions per row, mark paid (bank, bKash, Nagad, cash, cheque) one by one or all at once, and print a payslip (Print → Save as PDF). Net = basic + allowance + bonus − deduction − lunch |
 | Leave | Record leave applications (casual, sick, annual, maternity/paternity, unpaid), approve or reject them with a note. Shows days used vs allowed per year. Pending count shows in the menu |
@@ -36,7 +37,8 @@ Employees log in with their **Employee ID or email** and a password. It is a sep
 
 | Employee page | What the employee can do |
 |---|---|
-| Home | Greeting, leave left this year, last salary, lunch this month, new letters; book or skip today's lunch |
+| Home | Greeting, leave left this year, last salary, lunch this month, new letters, open tasks; book or skip today's lunch |
+| My tasks | Their tasks as a board. Open one to change its status, tick off checklist items and comment / ask questions. Only their own tasks — a task given to someone else disappears at once. New comments or changes from the office show a count in the menu |
 | My profile | Upload / remove their photo (JPG, PNG, WebP up to 5 MB); update mobile, email, date of birth, blood group, address, emergency contact. Job, salary and bank / bKash account are read-only (the office changes those) |
 | Leave | See the yearly balance, apply for leave (overlapping applications are refused), cancel an application that is still waiting, see the office's decision and note |
 | Salary | Every month's salary with bonus and deductions, paid / not paid, and their payslip (Print → Save as PDF) |

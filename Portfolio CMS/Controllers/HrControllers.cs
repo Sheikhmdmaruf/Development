@@ -30,6 +30,7 @@ public class EmployeeProfileVm
     public int MealsThisMonth { get; set; }
     public decimal MealRate { get; set; }
     public bool OnLeaveToday { get; set; }
+    public List<WorkTask> Tasks { get; set; } = [];
 }
 
 /// <summary>Company → Employees: profiles (create / edit / delete) and the profile page that pulls everything together.</summary>
@@ -80,6 +81,8 @@ public class EmployeesController(CmsDbContext db) : Controller
             MealsThisMonth = await db.MealEntries.Where(m => m.EmployeeId == id && m.Date >= monthStart && m.Date < monthStart.AddMonths(1)).SumAsync(m => (int?)m.Count) ?? 0,
             MealRate = await Hr.MealRateAsync(db),
             OnLeaveToday = e.Leaves.Any(l => l.Status == "approved" && l.From <= today && l.To >= today),
+            Tasks = await db.WorkTasks.AsNoTracking().Where(t => t.EmployeeId == id && t.Status != "done")
+                .OrderBy(t => t.DueDate == null).ThenBy(t => t.DueDate).ToListAsync(),
         });
     }
 

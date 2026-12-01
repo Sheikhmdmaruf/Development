@@ -1,0 +1,48 @@
+@model WorkTask
+@{
+    var t = Model;
+    ViewData["Title"] = t.Title;
+}
+<link rel="stylesheet" href="~/css/hr.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/tasks.css" asp-append-version="true" />
+<div class="head">
+    <div>
+        <div class="crumb"><a href="/tasks">Tasks</a> /@if (!string.IsNullOrEmpty(t.Label)) { <a href="/tasks?label=@Uri.EscapeDataString(t.Label)"> @t.Label</a><span> /</span> }</div>
+        <h1>@t.Title</h1>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+            <span class="pill @Tasks.StatusPill(t.Status)">@Tasks.StatusName(t.Status)</span>
+            <span class="pill @Tasks.PriorityPill(t.Priority)">@Tasks.PriorityName(t.Priority) priority</span>
+            @if (t.DueDate is not null) { <span class="pill @(t.IsOverdue ? "bad" : "")">@Tasks.DueText(t)</span> }
+            @if (ViewBag.WasNew is true) { <span class="pill accent">New activity from the employee</span> }
+        </div>
+    </div>
+    <div class="actions"><a class="btn" href="/tasks">Back to tasks</a><a class="btn primary" href="/tasks/edit/@t.Id">Edit task</a></div>
+</div>
+
+<div class="task-grid">
+    <div>
+        <div class="panel"><div class="panel-head"><h2>Description</h2></div>
+            <div class="panel-body">@if (string.IsNullOrWhiteSpace(t.Description)) { <span class="muted">No description. <a href="/tasks/edit/@t.Id">Add one</a></span> } else { <div class="task-desc">@t.Description</div> }</div>
+        </div>
+        <partial name="_TaskThread" model='new TaskThreadVm(t, true, "/tasks/status/{id}", "/tasks/comment/{id}", "/tasks/check/{id}")' />
+    </div>
+    <div>
+        <div class="panel"><div class="panel-head"><h2>Details</h2></div>
+            <div class="panel-body">
+                <dl class="kv tight">
+                    <dt>Assigned to</dt>
+                    <dd>
+                        @if (t.Employee is null) { <span class="muted">Nobody yet</span> }
+                        else { <a href="/employees/profile/@t.EmployeeId">@t.Employee.FullName</a> }
+                        @if (t.Employee is { PortalEnabled: false }) { <div class="muted small">No Employee platform access — they can't see it yet</div> }
+                    </dd>
+                    <dt>Due</dt><dd>@(t.DueDate?.ToString("dddd, d MMM yyyy") ?? "—")</dd>
+                    <dt>Label</dt><dd>@(string.IsNullOrEmpty(t.Label) ? "—" : t.Label)</dd>
+                    <dt>Created</dt><dd>@t.CreatedAt.ToLocalTime().ToString("d MMM yyyy")</dd>
+                    @if (t.CompletedAt is DateTime c) { <dt>Finished</dt><dd>@c.ToLocalTime().ToString("d MMM yyyy")</dd> }
+                    <dt>Employee saw it</dt><dd>@(t.EmployeeSeenAt?.ToLocalTime().ToString("d MMM, HH:mm") ?? "Not yet")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>

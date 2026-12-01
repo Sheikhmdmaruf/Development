@@ -446,3 +446,62 @@ public class EmployeeLetter
     public DateTime? ReadAt { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
+
+// ───────────── Tasks (CMS + Employee platform) ─────────────
+
+/// <summary>A piece of work given to one employee (or not assigned yet). Shown as a board and a list.</summary>
+public class WorkTask
+{
+    public int Id { get; set; }
+    [Required, StringLength(200)] public string Title { get; set; } = "";
+    [StringLength(8000)] public string Description { get; set; } = "";
+    /// <summary>Who does it. Null = not assigned yet.</summary>
+    public int? EmployeeId { get; set; }
+    public Employee? Employee { get; set; }
+    /// <summary>todo, doing, review or done.</summary>
+    [StringLength(10)] public string Status { get; set; } = "todo";
+    /// <summary>low, normal, high or urgent.</summary>
+    [StringLength(10)] public string Priority { get; set; } = "normal";
+    public DateTime? DueDate { get; set; }
+    /// <summary>Free label, e.g. a client or project name.</summary>
+    [StringLength(60)] public string Label { get; set; } = "";
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime? CompletedAt { get; set; }
+
+    /// <summary>Last change or comment, and who made it ("admin" or "employee"). Drives the "new" badges.</summary>
+    public DateTime LastActivityAt { get; set; } = DateTime.UtcNow;
+    [StringLength(10)] public string LastActivityBy { get; set; } = "admin";
+    public DateTime? AdminSeenAt { get; set; }
+    public DateTime? EmployeeSeenAt { get; set; }
+
+    public List<TaskComment> Comments { get; set; } = [];
+    public List<TaskChecklistItem> Checklist { get; set; } = [];
+
+    [NotMapped] public bool IsOverdue => DueDate is DateTime d && Status != "done" && d.Date < DateTime.Today;
+    [NotMapped] public bool NewForAdmin => LastActivityBy == "employee" && (AdminSeenAt is null || LastActivityAt > AdminSeenAt);
+    [NotMapped] public bool NewForEmployee => LastActivityBy == "admin" && (EmployeeSeenAt is null || LastActivityAt > EmployeeSeenAt);
+}
+
+/// <summary>A comment, or a history line ("system") such as a status change.</summary>
+public class TaskComment
+{
+    public int Id { get; set; }
+    public int WorkTaskId { get; set; }
+    public WorkTask? Task { get; set; }
+    /// <summary>admin, employee or system.</summary>
+    [StringLength(10)] public string AuthorType { get; set; } = "admin";
+    [StringLength(120)] public string AuthorName { get; set; } = "";
+    [StringLength(4000)] public string Body { get; set; } = "";
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+}
+
+public class TaskChecklistItem
+{
+    public int Id { get; set; }
+    public int WorkTaskId { get; set; }
+    public WorkTask? Task { get; set; }
+    [StringLength(200)] public string Text { get; set; } = "";
+    public bool IsDone { get; set; }
+    public int SortOrder { get; set; }
+}

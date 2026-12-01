@@ -104,6 +104,26 @@
     </div>
 
     <div>
+        <div class="panel"><div class="panel-head"><h2>Open tasks</h2><div class="actions"><a class="btn sm" href="/tasks?employee=@e.Id">Their board</a><a class="btn sm" href="/tasks/create?employeeId=@e.Id">New task</a></div></div>
+            @if (Model.Tasks.Count == 0) { <div class="empty" style="padding:24px">No open tasks.</div> }
+            else
+            {
+                <div class="table-wrap"><table class="table">
+                    <thead><tr><th>Task</th><th>Status</th><th>Due</th></tr></thead>
+                    <tbody>
+                    @foreach (var t in Model.Tasks)
+                    {
+                        <tr>
+                            <td><a class="title" href="/tasks/details/@t.Id">@t.Title</a>@if (t.NewForAdmin) { <span class="pill accent" style="margin-left:8px">New</span> }</td>
+                            <td><span class="pill @Tasks.StatusPill(t.Status)">@Tasks.StatusName(t.Status)</span></td>
+                            <td style="white-space:nowrap;@(t.IsOverdue ? "color:var(--danger);font-weight:600" : "")">@(t.DueDate is null ? "—" : Tasks.DueText(t))</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table></div>
+            }
+        </div>
+
         <div class="panel"><div class="panel-head"><h2>Salary history</h2><a class="btn sm" href="/salary">Salary sheet</a></div>
             @if (e.Salaries.Count == 0) { <div class="empty">No salary records yet. Prepare the payroll on the <a href="/salary">Salary</a> page.</div> }
             else

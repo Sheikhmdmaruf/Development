@@ -33,6 +33,9 @@ public class CmsDbContext(DbContextOptions<CmsDbContext> options) : DbContext(op
     public DbSet<LeaveRequest> LeaveRequests => Set<LeaveRequest>();
     public DbSet<MealEntry> MealEntries => Set<MealEntry>();
     public DbSet<EmployeeLetter> EmployeeLetters => Set<EmployeeLetter>();
+    public DbSet<WorkTask> WorkTasks => Set<WorkTask>();
+    public DbSet<TaskComment> TaskComments => Set<TaskComment>();
+    public DbSet<TaskChecklistItem> TaskChecklistItems => Set<TaskChecklistItem>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -50,6 +53,12 @@ public class CmsDbContext(DbContextOptions<CmsDbContext> options) : DbContext(op
         b.Entity<SalaryPayment>().HasOne(x => x.Employee).WithMany(e => e.Salaries).HasForeignKey(x => x.EmployeeId).OnDelete(DeleteBehavior.Cascade);
         b.Entity<LeaveRequest>().HasOne(x => x.Employee).WithMany(e => e.Leaves).HasForeignKey(x => x.EmployeeId).OnDelete(DeleteBehavior.Cascade);
         b.Entity<LeaveRequest>().HasIndex(x => new { x.Status, x.From });
+        // Tasks: deleting an employee keeps their tasks, just unassigned.
+        b.Entity<WorkTask>().HasOne(x => x.Employee).WithMany().HasForeignKey(x => x.EmployeeId).OnDelete(DeleteBehavior.SetNull);
+        b.Entity<WorkTask>().HasIndex(x => new { x.Status, x.DueDate });
+        b.Entity<WorkTask>().HasIndex(x => x.EmployeeId);
+        b.Entity<TaskComment>().HasOne(x => x.Task).WithMany(t => t.Comments).HasForeignKey(x => x.WorkTaskId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<TaskChecklistItem>().HasOne(x => x.Task).WithMany(t => t.Checklist).HasForeignKey(x => x.WorkTaskId).OnDelete(DeleteBehavior.Cascade);
         b.Entity<MealEntry>().HasIndex(x => new { x.EmployeeId, x.Date }).IsUnique();
         b.Entity<MealEntry>().HasOne(x => x.Employee).WithMany(e => e.Meals).HasForeignKey(x => x.EmployeeId).OnDelete(DeleteBehavior.Cascade);
         b.Entity<EmployeeLetter>().HasOne(x => x.Employee).WithMany(e => e.Letters).HasForeignKey(x => x.EmployeeId).OnDelete(DeleteBehavior.Cascade);

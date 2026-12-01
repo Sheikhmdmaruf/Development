@@ -1,0 +1,93 @@
+@model TaskThreadVm
+@{
+    var t = Model.Task;
+    var done = t.Checklist.Count(c => c.IsDone);
+    string U(string pattern, int id) => pattern.Replace("{id}", id.ToString());
+    string Ago(DateTime utc)
+    {
+        var d = DateTime.UtcNow - utc;
+        return d.TotalMinutes < 1 ? "just now" : d.TotalHours < 1 ? $"{(int)d.TotalMinutes} min ago"
+             : d.TotalDays < 1 ? $"{(int)d.TotalHours} h ago" : utc.ToLocalTime().ToString("d MMM, h:mm tt");
+    }
+}
+@* Status: one click moves the task. *@
+<div class="panel">
+    <div class="panel-head"><h2>Status</h2><span class="pill @Tasks.StatusPill(t.Status)">@Tasks.StatusName(t.Status)</span></div>
+    <div class="panel-body status-steps">
+        @foreach (var s in Tasks.Statuses)
+        {
+            <form asp-antiforgery="true" method="post" action="@U(Model.StatusUrl, t.Id)" class="inline">
+                <input type="hidden" name="status" value="@s.Value" />
+                <button class="step @(t.Status == s.Value ? "on" : "")" @(t.Status == s.Value ? "disabled" : "")>@s.Text</button>
+            </form>
+        }
+    </div>
+    @if (!Model.IsAdmin && t.Status == "review") { <div class="panel-body muted small" style="padding-top:0">Waiting for the office to check your work.</div> }
+</div>
+
+@if (t.Checklist.Count > 0 || Model.IsAdmin)
+{
+    <div class="panel" id="checklist">
+        <div class="panel-head"><h2>Checklist</h2>@if (t.Checklist.Count > 0) { <span class="muted small">@done of @t.Checklist.Count done</span> }</div>
+        <div class="panel-body checklist">
+            @if (t.Checklist.Count > 0) { <div class="bar" style="margin:0 0 12px"><i style="width:@(done * 100 / t.Checklist.Count)%"></i></div> }
+            @foreach (var c in t.Checklist)
+            {
+                <div class="cl-row@(c.IsDone ? " done" : "")">
+                    <form asp-antiforgery="true" method="post" action="@U(Model.CheckUrl, c.Id)" class="inline">
+                        <button class="cl-box" aria-label="@(c.IsDone ? "Mark not done" : "Mark done"): @c.Text" title="@(c.IsDone ? "Mark not done" : "Mark done")">@(c.IsDone ? "✓" : "")</button>
+                    </form>
+                    <span class="cl-text">@c.Text</span>
+                    @if (Model.IsAdmin)
+                    {
+                        <form asp-antiforgery="true" method="post" action="/tasks/deletecheck/@c.Id" class="inline"><button class="btn sm icon" title="Remove item" aria-label="Remove item">×</button></form>
+                    }
+                </div>
+            }
+            @if (Model.IsAdmin)
+            {
+                <form asp-antiforgery="true" method="post" action="/tasks/addcheck/@t.Id" class="cl-add">
+                    <input type="text" name="text" maxlength="200" placeholder="Add a checklist item…" aria-label="New checklist item" required />
+                    <button class="btn sm">Add</button>
+                </form>
+            }
+        </div>
+    </div>
+}
+
+<div class="panel" id="comments">
+    <div class="panel-head"><h2>Comments &amp; history</h2><span class="muted small">@t.Comments.Count(c => c.AuthorType != "system") comment@(t.Comments.Count(c => c.AuthorType != "system") == 1 ? "" : "s")</span></div>
+    <div class="panel-body thread">
+        @if (t.Comments.Count == 0) { <p class="muted small">Nothing yet.</p> }
+        @foreach (var c in t.Comments)
+        {
+            if (c.AuthorType == "system")
+            {
+                var byOffice = c.AuthorName == "Office";
+                var who = byOffice == Model.IsAdmin && (byOffice || c.AuthorName == t.Employee?.FullName) ? "You" : (byOffice ? "The office" : c.AuthorName);
+                <div class="th-log"><b>@who</b> @c.Body · <span>@Ago(c.CreatedAt)</span></div>
+            }
+            else
+            {
+                var mine = (c.AuthorType == "admin") == Model.IsAdmin;
+                <div class="th-msg@(mine ? " mine" : "")">
+                    <div class="th-head">
+                        @if (c.AuthorType == "employee" && t.Employee is not null && c.AuthorName == t.Employee.FullName) { <partial name="_EmpAvatar" model="(c.AuthorName, t.Employee.PhotoUrl, false)" /> }
+                        else { <span class="emp-av">@Hr.Initials(c.AuthorName)</span> }
+                        <b>@c.AuthorName</b><span class="pill">@(c.AuthorType == "admin" ? "Office" : "Employee")</span><span class="muted small">@Ago(c.CreatedAt)</span>
+                    </div>
+                    <div class="th-body">@c.Body</div>
+                </div>
+            }
+        }
+        <form asp-antiforgery="true" method="post" action="@U(Model.CommentUrl, t.Id)" class="th-form">
+            <textarea name="body" rows="3" maxlength="4000" required placeholder="@(Model.IsAdmin ? "Write a comment or instruction…" : "Ask a question or give an update…")" aria-label="Comment"></textarea>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="muted small">Ctrl + Enter to send</span><button class="btn primary">Send comment</button></div>
+        </form>
+    </div>
+</div>
+<script>
+    document.querySelectorAll('.th-form textarea').forEach(function (a) {
+        a.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && a.value.trim()) { e.preventDefault(); a.form.submit(); } });
+    });
+</script>

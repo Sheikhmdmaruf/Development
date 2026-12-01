@@ -1,0 +1,41 @@
+@model WorkTask
+@{
+    var t = Model;
+    ViewData["Title"] = t.Title;
+}
+<link rel="stylesheet" href="~/css/tasks.css" asp-append-version="true" />
+<div class="head">
+    <div>
+        <div class="crumb"><a href="/portal/tasks">My tasks</a> /</div>
+        <h1>@t.Title</h1>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+            <span class="pill @Tasks.StatusPill(t.Status)">@Tasks.StatusName(t.Status)</span>
+            <span class="pill @Tasks.PriorityPill(t.Priority)">@Tasks.PriorityName(t.Priority) priority</span>
+            @if (t.DueDate is not null) { <span class="pill @(t.IsOverdue ? "bad" : "")">@Tasks.DueText(t)</span> }
+            @if (ViewBag.WasNew is true) { <span class="pill accent">New from the office</span> }
+        </div>
+    </div>
+    <div class="actions"><a class="btn" href="/portal/tasks">Back to my tasks</a></div>
+</div>
+
+<div class="task-grid">
+    <div>
+        <div class="panel"><div class="panel-head"><h2>What to do</h2></div>
+            <div class="panel-body">@if (string.IsNullOrWhiteSpace(t.Description)) { <span class="muted">No description. Ask in the comments if something isn't clear.</span> } else { <div class="task-desc">@t.Description</div> }</div>
+        </div>
+        <partial name="_TaskThread" model='new TaskThreadVm(t, false, "/portal/taskstatus/{id}", "/portal/taskcomment/{id}", "/portal/taskcheck/{id}")' />
+    </div>
+    <div>
+        <div class="panel"><div class="panel-head"><h2>Details</h2></div>
+            <div class="panel-body">
+                <dl class="kv tight">
+                    <dt>Due</dt><dd>@(t.DueDate?.ToString("dddd, d MMM yyyy") ?? "No due date")</dd>
+                    <dt>Priority</dt><dd>@Tasks.PriorityName(t.Priority)</dd>
+                    <dt>Label</dt><dd>@(string.IsNullOrEmpty(t.Label) ? "—" : t.Label)</dd>
+                    <dt>Given on</dt><dd>@t.CreatedAt.ToLocalTime().ToString("d MMM yyyy")</dd>
+                </dl>
+                <p class="muted small" style="margin-top:12px">When you finish, move it to <b>Ready for review</b> so the office can check it.</p>
+            </div>
+        </div>
+    </div>
+</div>

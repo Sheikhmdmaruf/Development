@@ -1,0 +1,59 @@
+@model PortfolioCms.Controllers.TaskFormVm
+@{
+    var t = Model.Task;
+    var isNew = t.Id == 0;
+    ViewData["Title"] = isNew ? "New task" : "Edit task";
+    string Err(string key) => ViewData.ModelState.TryGetValue(key, out var s) && s.Errors.Count > 0 ? s.Errors[0].ErrorMessage : "";
+}
+<link rel="stylesheet" href="~/css/hr.css" asp-append-version="true" />
+<div class="head"><div>
+    <div class="crumb"><a href="/tasks">Tasks</a> /@if (!isNew) { <a href="/tasks/details/@t.Id"> @t.Title</a><span> /</span> }</div>
+    <h1>@ViewData["Title"]</h1>
+</div></div>
+<form method="post">
+    <div class="panel"><div class="panel-body form-grid">
+        <div class="f">
+            <label for="title">Title</label>
+            <input type="text" id="title" name="Task.Title" value="@t.Title" maxlength="200" required autofocus placeholder="e.g. Design the new pricing page" />
+            @if (Err("Task.Title") is { Length: > 0 } te) { <span class="field-validation-error">@te</span> }
+        </div>
+        <div class="f">
+            <label for="desc">Description <span class="hint">— what needs to be done, links, notes</span></label>
+            <textarea id="desc" name="Task.Description" rows="7" maxlength="8000">@t.Description</textarea>
+        </div>
+        <div class="f s6">
+            <label for="emp">Assign to</label>
+            <select id="emp" name="Task.EmployeeId">
+                <option value="">Not assigned yet</option>
+                @foreach (var e in Model.Employees) { <option value="@e.Id" selected="@(t.EmployeeId == e.Id)">@e.FullName@(string.IsNullOrEmpty(e.Designation) ? "" : " — " + e.Designation)@(e.PortalEnabled ? "" : " (no platform access)")</option> }
+            </select>
+        </div>
+        <div class="f s3"><label for="due">Due date</label><input type="date" id="due" name="Task.DueDate" value="@(t.DueDate?.ToString("yyyy-MM-dd"))" /></div>
+        <div class="f s3"><label for="prio">Priority</label><select id="prio" name="Task.Priority">@Html.Raw(Ui.Options(Tasks.Priorities, t.Priority))</select></div>
+        <div class="f s6"><label for="status">Status</label><select id="status" name="Task.Status">@Html.Raw(Ui.Options(Tasks.Statuses, t.Status))</select></div>
+        <div class="f s6">
+            <label for="label">Label <span class="hint">— client or project, optional</span></label>
+            <input type="text" id="label" name="Task.Label" value="@t.Label" maxlength="60" placeholder="e.g. Acme website" />
+        </div>
+        @if (isNew)
+        {
+            <div class="f">
+                <label for="cl">Checklist <span class="hint">— one step per line, optional. The employee ticks them off.</span></label>
+                <textarea id="cl" name="checklistText" rows="4" placeholder="Wireframe&#10;Desktop design&#10;Mobile design">@Model.ChecklistText</textarea>
+            </div>
+        }
+    </div></div>
+    <div class="sticky-save">
+        <span class="muted small">@(isNew ? "The employee sees it on their Employee platform right away." : $"Last changed {t.UpdatedAt.ToLocalTime():d MMM yyyy, HH:mm}")</span>
+        <div class="actions">
+            <a class="btn" href="@(isNew ? "/tasks" : $"/tasks/details/{t.Id}")">Cancel</a>
+            <button class="btn primary" type="submit">@(isNew ? "Create task" : "Save changes")</button>
+        </div>
+    </div>
+</form>
+@if (!isNew)
+{
+    <form asp-antiforgery="true" method="post" action="/tasks/delete/@t.Id" data-confirm="Delete task" data-confirm-text="The task, its checklist and all comments are deleted. This can't be undone." data-name="@t.Title" data-kind="Task" style="margin-top:14px;text-align:right">
+        <button class="btn danger">Delete task</button>
+    </form>
+}

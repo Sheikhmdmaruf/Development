@@ -59,6 +59,12 @@ public class SearchController(CmsDbContext db) : Controller
             .Where(s => s.Name.Contains(q) || s.Url.Contains(q)).OrderBy(s => s.SortOrder).Take(take)
             .Select(s => new Hit("Social links", s.Name, s.Url, "/social?find=" + s.Id, s.IsPublished)).ToListAsync());
 
+        hits.AddRange((await db.WorkTasks.AsNoTracking()
+            .Where(t => t.Title.Contains(q) || t.Label.Contains(q) || t.Description.Contains(q))
+            .OrderBy(t => t.Status == "done").ThenByDescending(t => t.UpdatedAt).Take(take)
+            .Select(t => new { t.Id, t.Title, t.Status, Who = t.Employee != null ? t.Employee.FullName : "Unassigned" }).ToListAsync())
+            .Select(t => new Hit("Tasks", t.Title, t.Who + " · " + PortfolioCms.Infrastructure.Tasks.StatusName(t.Status), "/tasks/details/" + t.Id, t.Status != "done")));
+
         hits.AddRange(await db.Employees.AsNoTracking()
             .Where(e => e.FullName.Contains(q) || e.Code.Contains(q) || e.Designation.Contains(q) || e.Phone.Contains(q) || e.Email.Contains(q))
             .OrderBy(e => e.FullName).Take(take)

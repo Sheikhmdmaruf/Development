@@ -24,6 +24,7 @@ public class PortalHomeVm
     public TimeSpan Cutoff { get; set; }
     public bool OnLeaveToday { get; set; }
     public List<EmployeeLetter> Letters { get; set; } = [];
+    public List<WorkTask> Tasks { get; set; } = [];
 }
 
 public class PortalLunchVm
@@ -60,6 +61,7 @@ public class PortalController(CmsDbContext db, IWebHostEnvironment env) : Contro
             if (Me is null) { ctx.Result = Redirect("/portal/login"); return; }
             ViewBag.Me = Me;
             ViewBag.UnreadLetters = await db.EmployeeLetters.CountAsync(l => l.EmployeeId == id && l.ReadAt == null);
+            ViewBag.NewTasks = await db.WorkTasks.CountAsync(t => t.EmployeeId == id && t.LastActivityBy == "admin" && (t.EmployeeSeenAt == null || t.LastActivityAt > t.EmployeeSeenAt));
             // A temporary password from the admin must be replaced before anything else.
             if (Me.PortalMustChangePassword && !AllowedWhileMustChange.Contains(action, StringComparer.OrdinalIgnoreCase))
             {
@@ -133,6 +135,8 @@ public class PortalController(CmsDbContext db, IWebHostEnvironment env) : Contro
             LunchTodayEditable = Portal.LunchEditable(today, cutoff),
             Cutoff = cutoff,
             Letters = await db.EmployeeLetters.AsNoTracking().Where(l => l.EmployeeId == Me.Id).OrderByDescending(l => l.IssuedOn).ThenByDescending(l => l.Id).Take(4).ToListAsync(),
+            Tasks = await db.WorkTasks.AsNoTracking().Where(t => t.EmployeeId == Me.Id && t.Status != "done")
+                .OrderBy(t => t.DueDate == null).ThenBy(t => t.DueDate).Take(5).ToListAsync(),
         });
     }
 
@@ -293,6 +297,73 @@ public class PortalController(CmsDbContext db, IWebHostEnvironment env) : Contro
             TempData["ok"] = take ? $"Lunch booked for {day:dddd d MMM}." : $"No lunch for you on {day:dddd d MMM}.";
         }
         return Url.IsLocalUrl(back) && back!.StartsWith("/portal") ? Redirect(back) : RedirectToAction(nameof(Lunch), new { month = Hr.MonthKey(day) });
+    }
+
+    // ───────── Tasks ─────────
+
+    /// <summary>My tasks: open ones by status, plus what I finished in the last 30 days.</summary>
+    public async Task<IActionResult> Tasks()
+    {
+        var since = DateTime.UtcNow.AddDays(-30);
+        return View(await db.WorkTasks.AsNoTracking()
+            .Include(t => t.Checklist).Include(t => t.Comments.Where(c => c.AuthorType != "system")).AsSplitQuery()
+            .Where(t => t.EmployeeId == Me.Id && (t.Status != "done" || t.CompletedAt >= since))
+            .ToListAsync());
+    }
+
+    public async Task<IActionResult> Task(int id)
+    {
+        var t = await db.WorkTasks.Include(x => x.Employee)
+            .Include(x => x.Checklist.OrderBy(c => c.SortOrder))
+            .Include(x => x.Comments.OrderBy(c => c.CreatedAt))
+            .AsSplitQuery().FirstOrDefaultAsync(x => x.Id == id && x.EmployeeId == Me.Id);
+        if (t is null) return NotFound();
+        ViewBag.WasNew = t.NewForEmployee;
+        t.EmployeeSeenAt = DateTime.UtcNow;
+        await db.SaveChangesAsync();
+        ViewBag.NewTasks = Math.Max(0, (int)ViewBag.NewTasks - (ViewBag.WasNew ? 1 : 0));
+        return View(t);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> TaskStatus(int id, string status)
+    {
+        var t = await db.WorkTasks.Include(x => x.Comments).FirstOrDefaultAsync(x => x.Id == id && x.EmployeeId == Me.Id);
+        if (t is null) return NotFound();
+        if (Infrastructure.Tasks.SetStatus(t, status, "employee", Me.FullName))
+        {
+            await db.SaveChangesAsync();
+            TempData["ok"] = status == "review" ? "Sent for review. The office will check it." : $"Moved to {Infrastructure.Tasks.StatusName(status)}.";
+        }
+        return RedirectToAction(nameof(Task), new { id });
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> TaskComment(int id, string? body)
+    {
+        var t = await db.WorkTasks.Include(x => x.Comments).FirstOrDefaultAsync(x => x.Id == id && x.EmployeeId == Me.Id);
+        if (t is null) return NotFound();
+        body = (body ?? "").Trim();
+        if (body.Length == 0) TempData["err"] = "Write a comment first.";
+        else
+        {
+            t.Comments.Add(new TaskComment { AuthorType = "employee", AuthorName = Me.FullName, Body = body.Length > 4000 ? body[..4000] : body });
+            Infrastructure.Tasks.Touch(t, "employee");
+            await db.SaveChangesAsync();
+        }
+        return Redirect($"/portal/task/{id}#comments");
+    }
+
+    /// <summary>Ticks or unticks a checklist item on one of my tasks.</summary>
+    [HttpPost]
+    public async Task<IActionResult> TaskCheck(int id)
+    {
+        var item = await db.TaskChecklistItems.Include(c => c.Task).FirstOrDefaultAsync(c => c.Id == id && c.Task!.EmployeeId == Me.Id);
+        if (item?.Task is null) return NotFound();
+        item.IsDone = !item.IsDone;
+        Infrastructure.Tasks.Touch(item.Task, "employee");
+        await db.SaveChangesAsync();
+        return Redirect($"/portal/task/{item.WorkTaskId}#checklist");
     }
 
     // ───────── Letters ─────────
