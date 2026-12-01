@@ -477,6 +477,7 @@ public class WorkTask
 
     public List<TaskComment> Comments { get; set; } = [];
     public List<TaskChecklistItem> Checklist { get; set; } = [];
+    public List<TaskAttachment> Attachments { get; set; } = [];
 
     [NotMapped] public bool IsOverdue => DueDate is DateTime d && Status != "done" && d.Date < DateTime.Today;
     [NotMapped] public bool NewForAdmin => LastActivityBy == "employee" && (AdminSeenAt is null || LastActivityAt > AdminSeenAt);
@@ -504,4 +505,25 @@ public class TaskChecklistItem
     [StringLength(200)] public string Text { get; set; } = "";
     public bool IsDone { get; set; }
     public int SortOrder { get; set; }
+}
+
+/// <summary>
+/// A file on a task (Word, PDF, photo, PowerPoint, Excel…). Stored privately in the CMS's App_Data/task-files folder
+/// (not on the website), and only downloadable by the admin or the employee the task belongs to.
+/// </summary>
+public class TaskAttachment
+{
+    public int Id { get; set; }
+    public int WorkTaskId { get; set; }
+    public WorkTask? Task { get; set; }
+    /// <summary>The name shown and used for downloading, e.g. "Pricing page v2.pdf".</summary>
+    [Required, StringLength(255)] public string FileName { get; set; } = "";
+    /// <summary>Random name on disk, e.g. "9f2c….pdf".</summary>
+    [Required, StringLength(80)] public string StoredName { get; set; } = "";
+    [StringLength(120)] public string ContentType { get; set; } = "application/octet-stream";
+    public long Size { get; set; }
+    /// <summary>admin or employee.</summary>
+    [StringLength(10)] public string UploadedByType { get; set; } = "admin";
+    [StringLength(120)] public string UploadedByName { get; set; } = "";
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }

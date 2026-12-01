@@ -15,6 +15,7 @@
         @if (t.DueDate is not null) { <span class="tc-due@(t.IsOverdue ? " late" : "")">@Tasks.DueText(t)</span> }
         @if (t.Checklist.Count > 0) { <span title="Checklist">☑ @done/@t.Checklist.Count</span> }
         @if (comments > 0) { <span title="Comments">💬 @comments</span> }
+        @if (t.Attachments.Count > 0) { <span title="Files">📎 @t.Attachments.Count</span> }
         @if (Model.ShowAssignee)
         {
             <span class="tc-who">@if (t.Employee is not null) { <partial name="_EmpAvatar" model="(t.Employee.FullName, t.Employee.PhotoUrl, false)" /> } else { <span class="muted small">Unassigned</span> }</span>

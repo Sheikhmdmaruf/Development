@@ -16,6 +16,13 @@ public static class PortalSite
     public static string CmsWebRoot(IConfiguration config, IWebHostEnvironment env) =>
         Path.GetFullPath(Path.Combine(env.ContentRootPath, config["Portal:CmsWebRoot"] ?? "../Portfolio CMS/wwwroot"));
 
+    /// <summary>
+    /// The CMS's private App_Data folder (setting "Portal:CmsDataRoot"). Task files live in its task-files folder,
+    /// so files uploaded in either app can be downloaded from both. It is never served as a public folder.
+    /// </summary>
+    public static string CmsDataRoot(IConfiguration config, IWebHostEnvironment env) =>
+        Path.GetFullPath(Path.Combine(env.ContentRootPath, config["Portal:CmsDataRoot"] ?? "../Portfolio CMS/App_Data"));
+
     /// <summary>Portal files first, then the CMS's (css/admin.css, css/hr.css, js/admin.js, uploads/…).</summary>
     public static IFileProvider WebFiles(IWebHostEnvironment env, string cmsWebRoot) =>
         Directory.Exists(cmsWebRoot)

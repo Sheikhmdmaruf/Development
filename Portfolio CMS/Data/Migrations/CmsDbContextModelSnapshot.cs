@@ -1337,6 +1337,55 @@ namespace PortfolioCms.Data.Migrations
                     b.ToTable("Submissions");
                 });
 
+            modelBuilder.Entity("PortfolioCms.Models.TaskAttachment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<long>("Size")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("StoredName")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("UploadedByName")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("UploadedByType")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<int>("WorkTaskId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WorkTaskId");
+
+                    b.ToTable("TaskAttachments");
+                });
+
             modelBuilder.Entity("PortfolioCms.Models.TaskChecklistItem", b =>
                 {
                     b.Property<int>("Id")
@@ -1642,6 +1691,17 @@ namespace PortfolioCms.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("PortfolioCms.Models.TaskAttachment", b =>
+                {
+                    b.HasOne("PortfolioCms.Models.WorkTask", "Task")
+                        .WithMany("Attachments")
+                        .HasForeignKey("WorkTaskId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Task");
+                });
+
             modelBuilder.Entity("PortfolioCms.Models.TaskChecklistItem", b =>
                 {
                     b.HasOne("PortfolioCms.Models.WorkTask", "Task")
@@ -1720,6 +1780,8 @@ namespace PortfolioCms.Data.Migrations
 
             modelBuilder.Entity("PortfolioCms.Models.WorkTask", b =>
                 {
+                    b.Navigation("Attachments");
+
                     b.Navigation("Checklist");
 
                     b.Navigation("Comments");

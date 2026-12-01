@@ -25,6 +25,7 @@
     <Compile Include="$(CmsDir)Data\KeepEmptyStrings.cs" Link="Shared\KeepEmptyStrings.cs" />
     <Compile Include="$(CmsDir)Infrastructure\Hr.cs" Link="Shared\Hr.cs" />
     <Compile Include="$(CmsDir)Infrastructure\Tasks.cs" Link="Shared\Tasks.cs" />
+    <Compile Include="$(CmsDir)Infrastructure\TaskFiles.cs" Link="Shared\TaskFiles.cs" />
     <Compile Include="$(CmsDir)Infrastructure\EmployeeAccounts.cs" Link="Shared\EmployeeAccounts.cs" />
     <Compile Include="$(CmsDir)Infrastructure\Palettes.cs" Link="Shared\Palettes.cs" />
     <Compile Include="$(CmsDir)Infrastructure\FormTagHelpers.cs" Link="Shared\FormTagHelpers.cs" />

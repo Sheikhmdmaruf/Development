@@ -306,7 +306,7 @@ public class PortalController(CmsDbContext db, IWebHostEnvironment env, IConfigu
     {
         var since = DateTime.UtcNow.AddDays(-30);
         return View(await db.WorkTasks.AsNoTracking()
-            .Include(t => t.Checklist).Include(t => t.Comments.Where(c => c.AuthorType != "system")).AsSplitQuery()
+            .Include(t => t.Checklist).Include(t => t.Attachments).Include(t => t.Comments.Where(c => c.AuthorType != "system")).AsSplitQuery()
             .Where(t => t.EmployeeId == Me.Id && (t.Status != "done" || t.CompletedAt >= since))
             .ToListAsync());
     }
@@ -316,6 +316,7 @@ public class PortalController(CmsDbContext db, IWebHostEnvironment env, IConfigu
         var t = await db.WorkTasks.Include(x => x.Employee)
             .Include(x => x.Checklist.OrderBy(c => c.SortOrder))
             .Include(x => x.Comments.OrderBy(c => c.CreatedAt))
+            .Include(x => x.Attachments)
             .AsSplitQuery().FirstOrDefaultAsync(x => x.Id == id && x.EmployeeId == Me.Id);
         if (t is null) return NotFound();
         ViewBag.WasNew = t.NewForEmployee;
@@ -364,6 +365,66 @@ public class PortalController(CmsDbContext db, IWebHostEnvironment env, IConfigu
         PortfolioCms.Infrastructure.Tasks.Touch(item.Task, "employee");
         await db.SaveChangesAsync();
         return Redirect($"/task/{item.WorkTaskId}#checklist");
+    }
+
+    // ───────── Task files ─────────
+
+    /// <summary>The CMS's private task-files folder (shared, so files can be downloaded from both apps).</summary>
+    string TaskFilesFolder => TaskFiles.Folder(PortalSite.CmsDataRoot(config, env));
+
+    /// <summary>Uploads files to one of my tasks. Every file is checked first; if one is wrong, nothing is saved.</summary>
+    [HttpPost, RequestSizeLimit(TaskFiles.MaxRequestBytes), RequestFormLimits(MultipartBodyLengthLimit = TaskFiles.MaxRequestBytes)]
+    public async Task<IActionResult> TaskUpload(int id, List<IFormFile> files)
+    {
+        var t = await db.WorkTasks.Include(x => x.Comments).FirstOrDefaultAsync(x => x.Id == id && x.EmployeeId == Me.Id);
+        if (t is null) return NotFound();
+        if (files.Count == 0) TempData["err"] = "Choose a file first.";
+        else if (files.Count > TaskFiles.MaxFilesPerUpload) TempData["err"] = $"Upload at most {TaskFiles.MaxFilesPerUpload} files at a time.";
+        else
+        {
+            foreach (var f in files)
+                if (await TaskFiles.ProblemAsync(f) is string problem) { TempData["err"] = problem; return Redirect($"/task/{id}#files"); }
+            foreach (var f in files)
+            {
+                var a = await TaskFiles.SaveAsync(f, id, TaskFilesFolder, "employee", Me.FullName);
+                db.TaskAttachments.Add(a);
+                PortfolioCms.Infrastructure.Tasks.Log(t, Me.FullName, $"attached {a.FileName}");
+            }
+            PortfolioCms.Infrastructure.Tasks.Touch(t, "employee");
+            await db.SaveChangesAsync();
+            TempData["ok"] = files.Count == 1 ? $"“{Path.GetFileName(files[0].FileName)}” uploaded." : $"{files.Count} files uploaded.";
+        }
+        return Redirect($"/task/{id}#files");
+    }
+
+    /// <summary>Downloads a file from one of my tasks (view=1 shows a photo in the browser).</summary>
+    public async Task<IActionResult> TaskFile(int id, bool view = false)
+    {
+        var a = await db.TaskAttachments.AsNoTracking().Include(x => x.Task).FirstOrDefaultAsync(x => x.Id == id && x.Task!.EmployeeId == Me.Id);
+        if (a is null || TaskFiles.PathOf(a, TaskFilesFolder) is not string path) return NotFound();
+        Response.Headers["X-Content-Type-Options"] = "nosniff";
+        return view && TaskFiles.IsImage(a) ? PhysicalFile(path, a.ContentType) : PhysicalFile(path, a.ContentType, a.FileName);
+    }
+
+    /// <summary>Removes a file I uploaded myself (files from the office can only be removed by the office).</summary>
+    [HttpPost]
+    public async Task<IActionResult> TaskDeleteFile(int id)
+    {
+        var a = await db.TaskAttachments.Include(x => x.Task).ThenInclude(t => t!.Comments)
+            .FirstOrDefaultAsync(x => x.Id == id && x.Task!.EmployeeId == Me.Id);
+        if (a?.Task is null) return NotFound();
+        if (a.UploadedByType != "employee" || a.UploadedByName != Me.FullName)
+        {
+            TempData["err"] = "You can only remove files you uploaded yourself.";
+            return Redirect($"/task/{a.WorkTaskId}#files");
+        }
+        db.TaskAttachments.Remove(a);
+        PortfolioCms.Infrastructure.Tasks.Log(a.Task, Me.FullName, $"removed {a.FileName}");
+        PortfolioCms.Infrastructure.Tasks.Touch(a.Task, "employee");
+        await db.SaveChangesAsync();
+        TaskFiles.Delete(a, TaskFilesFolder);
+        TempData["ok"] = $"“{a.FileName}” removed.";
+        return Redirect($"/task/{a.WorkTaskId}#files");
     }
 
     // ───────── Letters ─────────

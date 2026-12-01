@@ -23,7 +23,7 @@
         <div class="panel"><div class="panel-head"><h2>What to do</h2></div>
             <div class="panel-body">@if (string.IsNullOrWhiteSpace(t.Description)) { <span class="muted">No description. Ask in the comments if something isn't clear.</span> } else { <div class="task-desc">@t.Description</div> }</div>
         </div>
-        <partial name="_TaskThread" model='new TaskThreadVm(t, false, "/taskstatus/{id}", "/taskcomment/{id}", "/taskcheck/{id}")' />
+        <partial name="_TaskThread" model='new TaskThreadVm(t, false, "/taskstatus/{id}", "/taskcomment/{id}", "/taskcheck/{id}", "/taskupload/{id}", "/taskfile/{id}", "/taskdeletefile/{id}")' />
     </div>
     <div>
         <div class="panel"><div class="panel-head"><h2>Details</h2></div>

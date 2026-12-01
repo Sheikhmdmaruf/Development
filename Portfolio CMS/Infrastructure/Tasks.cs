@@ -65,5 +65,9 @@ public static class Tasks
         .Select(l => l.Length > 200 ? l[..200] : l).Take(50).ToList();
 }
 
-/// <summary>What the shared task page (checklist + comments + status buttons) needs, on either side.</summary>
-public record TaskThreadVm(WorkTask Task, bool IsAdmin, string StatusUrl, string CommentUrl, string CheckUrl);
+/// <summary>
+/// What the task page (status buttons, checklist, files, comments) needs, on either side.
+/// In the URL patterns "{id}" is the task id (status, comment, upload) or the item / file id (check, file, delete file).
+/// </summary>
+public record TaskThreadVm(WorkTask Task, bool IsAdmin, string StatusUrl, string CommentUrl, string CheckUrl,
+    string UploadUrl, string FileUrl, string DeleteFileUrl);

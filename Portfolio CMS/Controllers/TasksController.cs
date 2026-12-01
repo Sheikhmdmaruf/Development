@@ -31,7 +31,7 @@ public class TaskFormVm
 }
 
 /// <summary>Company → Tasks: give work to employees, follow it on a board, talk about it in comments.</summary>
-public class TasksController(CmsDbContext db) : Controller
+public class TasksController(CmsDbContext db, IWebHostEnvironment env) : Controller
 {
     /// <summary>History lines by the admin are stored as "Office"; the admin sees them as "You".</summary>
     const string Me = "Office";
@@ -39,7 +39,7 @@ public class TasksController(CmsDbContext db) : Controller
     public async Task<IActionResult> Index(string? view, int? employee, string? priority, string? label, string? q, bool done = false)
     {
         var all = db.WorkTasks.AsNoTracking();
-        var query = all.Include(t => t.Employee).Include(t => t.Checklist).Include(t => t.Comments.Where(c => c.AuthorType != "system")).AsSplitQuery();
+        var query = all.Include(t => t.Employee).Include(t => t.Checklist).Include(t => t.Attachments).Include(t => t.Comments.Where(c => c.AuthorType != "system")).AsSplitQuery();
         if (employee is int e) query = e == 0 ? query.Where(t => t.EmployeeId == null) : query.Where(t => t.EmployeeId == e);
         if (Tasks.IsPriority(priority)) query = query.Where(t => t.Priority == priority);
         if (!string.IsNullOrWhiteSpace(label)) query = query.Where(t => t.Label == label);
@@ -129,6 +129,7 @@ public class TasksController(CmsDbContext db) : Controller
         var t = await db.WorkTasks.Include(x => x.Employee)
             .Include(x => x.Checklist.OrderBy(c => c.SortOrder))
             .Include(x => x.Comments.OrderBy(c => c.CreatedAt))
+            .Include(x => x.Attachments)
             .AsSplitQuery().FirstOrDefaultAsync(x => x.Id == id);
         if (t is null) return NotFound();
         ViewBag.WasNew = t.NewForAdmin;
@@ -203,12 +204,70 @@ public class TasksController(CmsDbContext db) : Controller
     [HttpPost]
     public async Task<IActionResult> Delete(int id)
     {
-        var t = await db.WorkTasks.FindAsync(id);
+        var t = await db.WorkTasks.Include(x => x.Attachments).FirstOrDefaultAsync(x => x.Id == id);
         if (t is null) return NotFound();
+        var files = t.Attachments.ToList();
         db.WorkTasks.Remove(t);
         await db.SaveChangesAsync();
+        foreach (var a in files) TaskFiles.Delete(a, FilesFolder);
         TempData["ok"] = $"Task “{t.Title}” deleted.";
         return RedirectToAction(nameof(Index));
+    }
+
+    // ───────── Files ─────────
+
+    /// <summary>Private folder for task files: App_Data/task-files (shared with the Employee Portal).</summary>
+    string FilesFolder => TaskFiles.Folder(Path.Combine(env.ContentRootPath, "App_Data"));
+
+    /// <summary>Uploads one or more files to a task. Each file is checked (type, real content, 25 MB) before anything is saved.</summary>
+    [HttpPost, RequestSizeLimit(TaskFiles.MaxRequestBytes), RequestFormLimits(MultipartBodyLengthLimit = TaskFiles.MaxRequestBytes)]
+    public async Task<IActionResult> Upload(int id, List<IFormFile> files)
+    {
+        var t = await db.WorkTasks.Include(x => x.Comments).FirstOrDefaultAsync(x => x.Id == id);
+        if (t is null) return NotFound();
+        if (files.Count == 0) TempData["err"] = "Choose a file first.";
+        else if (files.Count > TaskFiles.MaxFilesPerUpload) TempData["err"] = $"Upload at most {TaskFiles.MaxFilesPerUpload} files at a time.";
+        else
+        {
+            foreach (var f in files)
+                if (await TaskFiles.ProblemAsync(f) is string problem) { TempData["err"] = problem; return Redirect($"/tasks/details/{id}#files"); }
+            foreach (var f in files)
+            {
+                var a = await TaskFiles.SaveAsync(f, id, FilesFolder, "admin", User.Identity?.Name ?? "Admin");
+                db.TaskAttachments.Add(a);
+                Tasks.Log(t, Me, $"attached {a.FileName}");
+            }
+            Tasks.Touch(t, "admin");
+            await db.SaveChangesAsync();
+            TempData["ok"] = files.Count == 1 ? $"“{Path.GetFileName(files[0].FileName)}” uploaded." : $"{files.Count} files uploaded.";
+        }
+        return Redirect($"/tasks/details/{id}#files");
+    }
+
+    /// <summary>Downloads a file (view=1 shows a photo in the browser instead).</summary>
+    [HttpGet("/tasks/file/{id:int}")]
+    public async Task<IActionResult> Download(int id, bool view = false)
+    {
+        var a = await db.TaskAttachments.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id);
+        if (a is null || TaskFiles.PathOf(a, FilesFolder) is not string path) return NotFound();
+        Response.Headers["X-Content-Type-Options"] = "nosniff";
+        return view && TaskFiles.IsImage(a)
+            ? PhysicalFile(path, a.ContentType)
+            : PhysicalFile(path, a.ContentType, a.FileName);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> DeleteFile(int id)
+    {
+        var a = await db.TaskAttachments.Include(x => x.Task).ThenInclude(t => t!.Comments).FirstOrDefaultAsync(x => x.Id == id);
+        if (a?.Task is null) return NotFound();
+        db.TaskAttachments.Remove(a);
+        Tasks.Log(a.Task, Me, $"removed {a.FileName}");
+        Tasks.Touch(a.Task, "admin");
+        await db.SaveChangesAsync();
+        TaskFiles.Delete(a, FilesFolder);
+        TempData["ok"] = $"“{a.FileName}” removed.";
+        return Redirect($"/tasks/details/{a.WorkTaskId}#files");
     }
 
     async Task ValidateAsync(WorkTask m)

@@ -55,6 +55,8 @@
     </div>
 }
 
+<partial name="_TaskFiles" model="Model" />
+
 <div class="panel" id="comments">
     <div class="panel-head"><h2>Comments &amp; history</h2><span class="muted small">@t.Comments.Count(c => c.AuthorType != "system") comment@(t.Comments.Count(c => c.AuthorType != "system") == 1 ? "" : "s")</span></div>
     <div class="panel-body thread">

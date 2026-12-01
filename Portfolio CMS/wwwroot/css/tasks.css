@@ -67,6 +67,28 @@
 .th-body{white-space:pre-wrap;word-break:break-word;line-height:1.55}
 .th-form{display:flex;flex-direction:column;gap:8px;margin-top:6px}
 
+/* files on a task */
+.tf{display:flex;flex-direction:column;gap:8px}
+.tf-thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.tf-thumb{width:84px;height:84px;border-radius:10px;overflow:hidden;border:1px solid var(--border);background:var(--raised)}
+.tf-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.tf-thumb:hover{border-color:var(--accent)}
+.tf-row{display:flex;align-items:center;gap:12px;padding:8px 6px;border-radius:10px}
+.tf-row:hover{background:var(--hover)}
+.tf-ico{width:40px;height:40px;border-radius:9px;display:grid;place-items:center;flex:none;font:700 10.5px var(--font);letter-spacing:.04em;color:#fff;background:#6b7280}
+.tf-ico.k-pdf{background:#d93025}.tf-ico.k-word{background:#2b579a}.tf-ico.k-excel{background:#217346}.tf-ico.k-ppt{background:#c43e1c}
+.tf-ico.k-image{background:#7c3aed}.tf-ico.k-zip{background:#a16207}.tf-ico.k-text{background:#475569}
+.tf-name{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.tf-name a{color:var(--text);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tf-name a:hover{color:var(--accent)}
+.tf-drop{margin-top:4px;border:1.5px dashed var(--border-strong);border-radius:12px;padding:16px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center;transition:border-color .15s,background .15s}
+.tf-drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.tf-drop-text{display:flex;flex-direction:column;gap:4px;align-items:center}
+.linkish{background:none;border:0;padding:0;color:var(--accent);font:inherit;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.tf-picked{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center}
+.tf-chip{font-size:12px;padding:4px 9px;border-radius:99px;background:var(--raised);border:1px solid var(--border);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[hidden]{display:none!important}
+
 @media (max-width:1100px){.task-grid{grid-template-columns:1fr}}
 @media (max-width:900px){.board{grid-template-columns:repeat(4,minmax(230px,80vw));scroll-snap-type:x mandatory}.col{scroll-snap-align:start}}
 @media (max-width:640px){.status-steps{grid-template-columns:1fr 1fr}.filters select,.filters input[type=search]{flex:1 1 140px}}

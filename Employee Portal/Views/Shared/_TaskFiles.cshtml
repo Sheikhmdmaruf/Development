@@ -1,0 +1,88 @@
+@model TaskThreadVm
+@* Files on a task: upload (pick or drag & drop, several at once), download, image previews, delete.
+   The same file is in ..\Employee Portal\Views\Shared — keep both in step. *@
+@{
+    var t = Model.Task;
+    string U(string pattern, int id) => pattern.Replace("{id}", id.ToString());
+    string Ago(DateTime utc)
+    {
+        var d = DateTime.UtcNow - utc;
+        return d.TotalMinutes < 1 ? "just now" : d.TotalHours < 1 ? $"{(int)d.TotalMinutes} min ago"
+             : d.TotalDays < 1 ? $"{(int)d.TotalHours} h ago" : utc.ToLocalTime().ToString("d MMM yyyy");
+    }
+    var files = t.Attachments.OrderByDescending(a => a.CreatedAt).ToList();
+    var images = files.Where(TaskFiles.IsImage).ToList();
+}
+<div class="panel" id="files">
+    <div class="panel-head"><h2>Files</h2><span class="muted small">@(files.Count == 0 ? "None yet" : $"{files.Count} file{(files.Count == 1 ? "" : "s")} · {TaskFiles.Size(files.Sum(f => f.Size))}")</span></div>
+    <div class="panel-body tf">
+        @if (images.Count > 0)
+        {
+            <div class="tf-thumbs">
+                @foreach (var a in images)
+                {
+                    <a class="tf-thumb" href="@U(Model.FileUrl, a.Id)?view=true" target="_blank" rel="noopener" title="@a.FileName"><img src="@U(Model.FileUrl, a.Id)?view=true" alt="@a.FileName" loading="lazy" /></a>
+                }
+            </div>
+        }
+        @foreach (var a in files)
+        {
+            var kind = TaskFiles.Kind(a.FileName);
+            var mine = (a.UploadedByType == "admin") == Model.IsAdmin;
+            var who = mine ? "You" : a.UploadedByType == "admin" ? "The office" : a.UploadedByName;
+            <div class="tf-row">
+                <span class="tf-ico k-@kind" aria-hidden="true">@(kind switch { "pdf" => "PDF", "word" => "DOC", "excel" => "XLS", "ppt" => "PPT", "image" => "IMG", "zip" => "ZIP", "text" => "TXT", _ => "FILE" })</span>
+                <div class="tf-name">
+                    <a href="@U(Model.FileUrl, a.Id)" title="Download @a.FileName">@a.FileName</a>
+                    <span class="muted small">@TaskFiles.Size(a.Size) · @who · @Ago(a.CreatedAt)</span>
+                </div>
+                <a class="btn sm" href="@U(Model.FileUrl, a.Id)" download="@a.FileName" aria-label="Download @a.FileName">Download</a>
+                @if (Model.IsAdmin || mine)
+                {
+                    <form asp-antiforgery="true" method="post" action="@U(Model.DeleteFileUrl, a.Id)" class="inline" data-confirm="“@a.FileName” will be removed from this task." data-confirm-title="Remove this file?" data-confirm-ok="Remove file" data-danger data-name="@a.FileName" data-kind="File">
+                        <button class="btn sm icon danger" title="Remove file" aria-label="Remove @a.FileName">×</button>
+                    </form>
+                }
+            </div>
+        }
+        <form asp-antiforgery="true" method="post" action="@U(Model.UploadUrl, t.Id)" enctype="multipart/form-data" class="tf-drop" data-task-files>
+            <input type="file" name="files" id="tf-input-@t.Id" multiple accept="@TaskFiles.Accept" hidden />
+            <div class="tf-drop-text">
+                <b>Drop files here</b> or <button type="button" class="linkish" onclick="document.getElementById('tf-input-@t.Id').click()">choose files</button>
+                <span class="muted small">@TaskFiles.Friendly</span>
+            </div>
+            <div class="tf-picked" data-tf-picked hidden></div>
+            <span class="small" data-tf-msg aria-live="polite"></span>
+        </form>
+    </div>
+</div>
+<script>
+(function () {
+  const form = document.querySelector('[data-task-files]');
+  if (!form || form.dataset.ready) return; form.dataset.ready = '1';
+  const input = form.querySelector('input[type=file]'), picked = form.querySelector('[data-tf-picked]'), msg = form.querySelector('[data-tf-msg]');
+  const MAX = @TaskFiles.MaxBytes, MAX_N = @TaskFiles.MaxFilesPerUpload;
+  const OK = '@TaskFiles.Accept'.split(',');
+  const size = b => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.ceil(b / 1024)) + ' KB';
+  function show() {
+    const list = [...input.files];
+    msg.textContent = ''; msg.style.color = '';
+    if (!list.length) { picked.hidden = true; return; }
+    const bad = list.find(f => f.size > MAX) || list.find(f => !OK.includes(('.' + f.name.split('.').pop()).toLowerCase()));
+    if (list.length > MAX_N) { msg.textContent = 'Choose at most ' + MAX_N + ' files at a time.'; msg.style.color = 'var(--danger)'; }
+    else if (bad) { msg.textContent = '“' + bad.name + '” ' + (bad.size > MAX ? 'is over 25 MB.' : "can't be attached."); msg.style.color = 'var(--danger)'; }
+    picked.innerHTML = '';
+    list.forEach(f => { const s = document.createElement('span'); s.className = 'tf-chip'; s.textContent = f.name + ' · ' + size(f.size); picked.appendChild(s); });
+    const go = document.createElement('button'); go.className = 'btn sm primary'; go.textContent = 'Upload ' + list.length + ' file' + (list.length > 1 ? 's' : '');
+    go.disabled = !!msg.textContent; go.type = 'submit';
+    const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'btn sm'; cancel.textContent = 'Cancel';
+    cancel.onclick = () => { input.value = ''; show(); };
+    picked.append(go, cancel); picked.hidden = false;
+  }
+  input.addEventListener('change', show);
+  ['dragenter', 'dragover'].forEach(ev => form.addEventListener(ev, e => { e.preventDefault(); form.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => form.addEventListener(ev, e => { e.preventDefault(); form.classList.remove('over'); }));
+  form.addEventListener('drop', e => { if (e.dataTransfer.files.length) { input.files = e.dataTransfer.files; show(); } });
+  form.addEventListener('submit', () => { const b = form.querySelector('button[type=submit]'); if (b) { b.disabled = true; b.textContent = 'Uploading…'; } });
+})();
+</script>
