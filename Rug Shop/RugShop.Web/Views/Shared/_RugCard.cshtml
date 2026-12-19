@@ -1,0 +1,15 @@
+@model Rug
+<a class="card rise" asp-controller="Rugs" asp-action="Details" asp-route-slug="@Model.Slug">
+    <div class="ph">
+        <img src="@Url.Content(Model.MainImage)" alt="@Model.Name rug hanging on a plaster wall" width="960" height="1200" loading="lazy">
+        <img src="@Url.Content(Model.RoomImage)" alt="" width="1200" height="1200" loading="lazy">
+        @if (Model.IsSoldOut) { <span class="tag">Sold out</span> }
+    </div>
+    <div class="card-meta">
+        <div>
+            <h3 class="h5">@Model.Name</h3>
+            <p>@Model.Material</p>
+        </div>
+        <span class="card-price num">@(Model.Sizes.Count > 1 ? "from " : "")৳@Model.FromPrice.ToString("N0")</span>
+    </div>
+</a>

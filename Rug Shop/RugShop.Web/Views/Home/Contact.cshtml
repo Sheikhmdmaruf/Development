@@ -1,0 +1,15 @@
+@{ ViewData["Title"] = "Contact"; var s = ShopOpt.Value; var tel = new string(s.Phone.Where(ch => char.IsDigit(ch) || ch == '+').ToArray()); }
+<div class="wrap page-top sec split">
+    <div class="page-head" style="margin:0">
+        <h1 class="d2">Talk to us</h1>
+        <p class="lead">For a larger size, a question about a design, or help with an order. WhatsApp is the quickest way.</p>
+        <p><a class="btn" href="https://wa.me/@s.WhatsApp" target="_blank" rel="noopener">Message on WhatsApp</a></p>
+    </div>
+    <div class="contact-list">
+        <a href="tel:@tel"><span>Phone</span><span class="num">@s.Phone</span></a>
+        <a href="@s.Messenger" target="_blank" rel="noopener"><span>Messenger</span><span>Send a message</span></a>
+        <a href="mailto:@s.Email"><span>Email</span><span>@s.Email</span></a>
+        <div><span>Workshop</span><span>@s.Address</span></div>
+        <div><span>Open</span><span>@s.Hours</span></div>
+    </div>
+</div>

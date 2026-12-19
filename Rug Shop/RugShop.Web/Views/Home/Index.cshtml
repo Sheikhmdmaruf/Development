@@ -1,0 +1,161 @@
+@model HomeViewModel
+@{
+    ViewData["BodyClass"] = "over-photo";
+    var c = CustomOpt.Value;
+    var sizes = new[]
+    {
+        (Label: "3 × 4 ft", W: 3m, L: 4m, Text: "Beside a bed, under a desk, or at the front door."),
+        (Label: "5 × 7 ft", W: 5m, L: 7m, Text: "Under a coffee table, with the front legs of the sofa resting on it."),
+        (Label: "8 × 10 ft", W: 8m, L: 10m, Text: "A whole seating area, with every chair standing on the rug.")
+    };
+}
+<section class="hero">
+    <div class="hero-photo"><img src="~/img/hero.webp" alt="A living room in late sun with a flowing green and sand rug on a wooden floor" width="2000" height="1250" fetchpriority="high"></div>
+    <div class="hero-copy">
+        <h1 class="d1">A <em>softer</em> place to land</h1>
+        <div class="hero-side">
+            <p>Hand-tufted rugs, made in our workshop. Choose a ready design, or send us yours and we will make it to your size.</p>
+            <a class="btn light" asp-controller="CustomRug" asp-action="Index">Design your own rug</a>
+        </div>
+    </div>
+</section>
+
+<section class="wrap intro">
+    <h2 class="d2 rise">Rugs that hold a room together</h2>
+    <p class="lead words">Each rug is drawn, tufted and carved by hand in wool. Made to be walked on every day, and to look better for it.</p>
+</section>
+
+<section class="wrap sec" aria-label="How our rugs are made">
+    <div class="features" data-tabs data-auto>
+        <div>
+            <div class="tabs" role="tablist" aria-label="Details">
+                <button role="tab" type="button">Pile<i></i></button>
+                <button role="tab" type="button">Edge<i></i></button>
+                <button role="tab" type="button">Colour<i></i></button>
+            </div>
+            <div class="panels">
+                <div role="tabpanel"><h3 class="d3"><em>Pile</em> you sink into</h3><p>Wool packed close and cut by hand, so it springs back under a chair leg and stays quiet underfoot.</p></div>
+                <div role="tabpanel"><h3 class="d3"><em>Edges</em> cut by hand</h3><p>We carve a thin line where two colours meet. It keeps the drawing sharp, and you can follow it with a fingertip.</p></div>
+                <div role="tabpanel"><h3 class="d3"><em>Colour</em> matched in wool</h3><p>We choose yarn against your design in daylight, and show you the final colours before we start.</p></div>
+            </div>
+        </div>
+        <div class="ph">
+            <img src="~/img/feature-pile.webp" alt="Close view of thick wool pile" loading="lazy" width="1200" height="1200">
+            <img src="~/img/feature-edge.webp" alt="The carved edge of a round rug" loading="lazy" width="1200" height="1200">
+            <img src="~/img/feature-colour.webp" alt="Cones and balls of wool yarn on a shelf" loading="lazy" width="1200" height="1200">
+        </div>
+    </div>
+</section>
+
+<section class="facts">
+    <img src="~/img/night.webp" alt="A diamond-patterned rug in a dark living room lit by one lamp" loading="lazy" width="2000" height="1250">
+    <div class="facts-head">
+        <p class="small">Custom rugs, in numbers</p>
+        <h2 class="d2 rise">What you can expect</h2>
+        <p class="lead">The same terms for every rug we make to order.</p>
+    </div>
+    <dl class="facts-bar">
+        <div><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 2h14v14H2zM2 6h3M2 10h3M6 16v-3M10 16v-3" /></svg><dt>Per square foot</dt><dd>৳@c.RatePerSqFt.ToString("N0")</dd></div>
+        <div><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 15 15 3M9 3h6v6M9 15H3V9" /></svg><dt>Largest size</dt><dd>@c.MaxWidthFt.ToString("0.#") × @c.MaxLengthFt.ToString("0.#") ft</dd></div>
+        <div><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="9" cy="9" r="7" /><path d="M9 5v4l3 2" /></svg><dt>From approval to finished</dt><dd>@c.MakingDaysMin–@c.MakingDaysMax days</dd></div>
+        <div><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 15l1-4 8-8 3 3-8 8z" /></svg><dt>Included in the price</dt><dd>@c.FreeChanges changes</dd></div>
+        <div><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="9" cy="9" r="7" /><path d="M9 2v14" /></svg><dt>Advance to begin</dt><dd>@c.AdvancePercent%</dd></div>
+        <div><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" aria-hidden="true"><path d="m3 9 4 4 8-8" /></svg><dt>Work starts after it</dt><dd>You approve</dd></div>
+    </dl>
+</section>
+
+<section class="wrap sec">
+    <div class="sec-head">
+        <h2 class="d2 rise">Ready to take home</h2>
+        <a class="link" asp-controller="Rugs" asp-action="Index">All rugs →</a>
+    </div>
+    <div class="grid">
+        @foreach (var rug in Model.Featured) { <partial name="_RugCard" model="rug" /> }
+    </div>
+</section>
+
+<section class="story" data-story aria-label="How a custom rug is made">
+    <div class="story-stage">
+        <div class="story-left">
+            <h2 class="d3">From <em>sketch</em><br>to floor</h2>
+            <div class="story-copy">
+                <div class="moments">
+                    <div class="moment"><p class="small">Step 1</p><h3 class="h4">Send your idea</h3><p>Upload a picture or describe it in words, and type the size. You see the price straight away.</p></div>
+                    <div class="moment"><p class="small">Step 2</p><h3 class="h4">Approve the colours</h3><p>We send a preview with the final yarns. Ask for a change, or say yes. Nothing is cut before that.</p></div>
+                    <div class="moment"><p class="small">Step 3</p><h3 class="h4">We tuft it</h3><p>The design goes onto cloth stretched over a frame, and the wool goes in line by line.</p></div>
+                    <div class="moment"><p class="small">Step 4</p><h3 class="h4">It comes home</h3><p>You see a photo of the finished rug, pay the balance, and we deliver it to your door.</p></div>
+                </div>
+                <div class="ticks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            </div>
+        </div>
+        <div class="deck">
+            <img src="~/img/step-1.webp" alt="A pencil sketch of an arch rug beside wool samples" loading="lazy" width="1500" height="1000">
+            <img src="~/img/step-2.webp" alt="Yarn cones in the colours of the design" loading="lazy" width="1500" height="1000">
+            <img src="~/img/step-3.webp" alt="The rug half tufted on a wooden frame" loading="lazy" width="1500" height="1000">
+            <img src="~/img/step-4.webp" alt="The finished arch rug in a living room" loading="lazy" width="1500" height="1000">
+        </div>
+    </div>
+</section>
+
+<section class="dark wrap sec">
+    <div class="dark-head">
+        <h2 class="d2 rise">One price per square foot</h2>
+        <p class="lead">Any design, any shape. Width times length times ৳@c.RatePerSqFt.ToString("N0"), and you see it before you order.</p>
+        <a class="btn ghost" asp-controller="CustomRug" asp-action="Index">Price my rug →</a>
+    </div>
+    <div class="dark-body">
+        <div class="ph"><img src="~/img/warm.webp" alt="A stitched-pattern rug beside a bed at night" loading="lazy" width="1400" height="1050"></div>
+        <div data-tabs>
+            <div class="pills" role="tablist" aria-label="Example sizes">
+                @foreach (var x in sizes) { <button role="tab" type="button">@x.Label</button> }
+            </div>
+            <div class="panels">
+                @foreach (var x in sizes)
+                {
+                    <div role="tabpanel">
+                        <span class="big-price num">৳@c.PriceFor(x.W, x.L).ToString("N0")</span>
+                        <p>@((x.W * x.L).ToString("0.#")) square feet, plus delivery. @x.Text</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="wrap sec faq">
+    <div class="faq-head">
+        <h2 class="d2">Good to know before you order</h2>
+        <p class="lead">Sizes, custom designs, payment and care.</p>
+        <p><a class="link" asp-controller="Home" asp-action="Faq">All questions →</a></p>
+    </div>
+    <div class="acc">
+        @for (var i = 0; i < Model.Faqs.Count; i++)
+        {
+            <details name="home-faq" open="@(i == 0)"><summary>@Model.Faqs[i].Question<i></i></summary><p>@Model.Faqs[i].Answer</p></details>
+        }
+    </div>
+</section>
+
+<section class="wrap mission">
+    <div>
+        <h2 class="d2 rise">Our workshop</h2>
+        <p class="lead words">We draw on the patterns we grew up with: rivers, courtyards, quilts and water lilies. Then we make them in wool, one rug at a time, for rooms people live in.</p>
+        <a class="link" asp-controller="Home" asp-action="About">Read our story →</a>
+    </div>
+    <div class="ph"><img src="~/img/mission.webp" alt="A round water lily rug under an armchair in afternoon light" loading="lazy" width="1400" height="1400"></div>
+</section>
+
+<section class="rooms" aria-label="Finished custom rugs">
+    <div class="rooms-track">
+        @for (var n = 0; n < 2; n++)
+        {
+            foreach (var g in Model.Gallery)
+            {
+                <figure class="@(g.Wide ? "w" : null)" aria-hidden="@(n == 1 ? "true" : null)">
+                    <img src="@Url.Content(g.Image)" alt="@(n == 0 ? g.Title : "")" loading="lazy">
+                    <figcaption class="small">@g.Title, @g.Size, ৳@g.Price.ToString("N0")</figcaption>
+                </figure>
+            }
+        }
+    </div>
+</section>

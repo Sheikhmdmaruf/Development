@@ -1,0 +1,18 @@
+@model List<FaqItem>
+@{ ViewData["Title"] = "Questions"; ViewData["Description"] = "Sizes, custom designs, payment, delivery and care."; }
+<div class="wrap page-top sec faq">
+    <div class="faq-head">
+        <h1 class="d2">Questions</h1>
+        <p class="lead">If yours is not here, message us and we will answer.</p>
+        <p><a class="link" asp-controller="Home" asp-action="Contact">Contact us →</a></p>
+    </div>
+    <div style="display:grid;gap:56px">
+        @foreach (var g in Model.GroupBy(x => x.Topic))
+        {
+            <section>
+                <h2 class="h5" style="margin-bottom:18px">@g.Key</h2>
+                <div class="acc">@foreach (var q in g) { <details><summary>@q.Question<i></i></summary><p>@q.Answer</p></details> }</div>
+            </section>
+        }
+    </div>
+</div>

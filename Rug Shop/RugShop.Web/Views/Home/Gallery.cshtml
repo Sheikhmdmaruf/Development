@@ -1,0 +1,18 @@
+@model List<GalleryItem>
+@{ ViewData["Title"] = "Gallery"; ViewData["Description"] = "Finished custom rugs, each with its size and price."; }
+<div class="wrap page-top sec">
+    <div class="page-head">
+        <h1 class="d2">Finished work</h1>
+        <p class="lead">Custom rugs we have made, with the size and price of each, so you know what to expect.</p>
+    </div>
+    <div class="gal">
+        @foreach (var g in Model)
+        {
+            <figure class="@(g.Wide ? "w" : null)">
+                <div class="ph"><img src="@Url.Content(g.Image)" alt="@g.Title" loading="lazy"></div>
+                <figcaption><span><span class="h5">@g.Title</span><br><span class="muted">@g.Size</span></span><span class="num">৳@g.Price.ToString("N0")</span></figcaption>
+            </figure>
+        }
+    </div>
+    <p style="margin-top:60px"><a class="btn" asp-controller="CustomRug" asp-action="Index">Design your own rug</a></p>
+</div>

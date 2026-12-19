@@ -1,0 +1,38 @@
+@{ ViewData["Title"] = "Checkout"; var s = ShopOpt.Value; }
+<div class="wrap page-top sec">
+    <h1 class="d2" style="margin-bottom:44px">Checkout</h1>
+    <form class="cart" id="checkout" novalidate>
+        <div class="form">
+            <section class="form" style="gap:20px">
+                <h2 class="h4">Where should it go?</h2>
+                <div class="two">
+                    <div class="f"><label for="name">Full name</label><input class="field" id="name" name="name" autocomplete="name" required aria-describedby="name-e"><p class="err" id="name-e" hidden>Enter your name.</p></div>
+                    <div class="f"><label for="phone">Mobile number</label><input class="field num" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX" required aria-describedby="phone-e"><p class="err" id="phone-e" hidden>Enter an 11-digit mobile number that starts with 01.</p></div>
+                </div>
+                <div class="f"><label for="email">Email <span class="muted" style="font-weight:400">(optional)</span></label><input class="field" id="email" name="email" type="email" autocomplete="email" aria-describedby="email-e"><p class="err" id="email-e" hidden>Check the email address, or leave it empty.</p></div>
+                <fieldset class="f">
+                    <legend class="legend">Delivery area</legend>
+                    <div class="two" style="gap:10px">
+                        <label class="radio"><input type="radio" name="zone" value="inside" checked><span>Inside Dhaka<small class="num">৳@s.DeliveryInsideDhaka.ToString("N0")</small></span></label>
+                        <label class="radio"><input type="radio" name="zone" value="outside"><span>Outside Dhaka<small class="num">৳@s.DeliveryOutsideDhaka.ToString("N0")</small></span></label>
+                    </div>
+                </fieldset>
+                <div class="f"><label for="address">Address</label><textarea class="field" id="address" name="address" autocomplete="street-address" placeholder="House, road, area, district" style="min-height:96px" required aria-describedby="address-e"></textarea><p class="err" id="address-e" hidden>Enter the full delivery address.</p></div>
+            </section>
+            <fieldset class="f">
+                <legend class="h4" style="margin-bottom:18px">How will you pay?</legend>
+                <label class="radio"><input type="radio" name="pay" value="online" checked><span>bKash, Nagad or card<small>You pay on the gateway's secure page</small></span></label>
+                <label class="radio"><input type="radio" name="pay" value="cod"><span>Cash on delivery<small id="cod-note">For ready rugs</small></span></label>
+            </fieldset>
+        </div>
+        <aside class="sum" aria-label="Order summary">
+            <h2 class="h4">Your order</h2>
+            <dl id="items"></dl>
+            <hr>
+            <dl id="sums"></dl>
+            <button class="btn wide" id="place">Place order</button>
+            <p class="small">By ordering you accept our <a asp-controller="Home" asp-action="Policy" asp-route-slug="terms" target="_blank" style="text-decoration:underline">terms</a>. No account needed.</p>
+        </aside>
+    </form>
+</div>
+@section Scripts { <script src="~/js/checkout.js" asp-append-version="true"></script> }

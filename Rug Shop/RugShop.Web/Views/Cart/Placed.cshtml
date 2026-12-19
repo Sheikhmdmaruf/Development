@@ -1,0 +1,15 @@
+@{ ViewData["Title"] = "Order placed"; }
+<div class="wrap page-top sec">
+    <div class="page-head" id="placed" hidden>
+        <h1 class="d2">Thank you, we have your order</h1>
+        <p class="lead" id="placed-text"></p>
+        <div class="narrow"><dl class="specs" id="placed-list"></dl></div>
+        <p style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px"><a class="btn" id="placed-track" asp-controller="Cart" asp-action="Track">Follow this order</a><a class="btn ghost" asp-controller="Rugs" asp-action="Index">Keep looking</a></p>
+    </div>
+    <div class="page-head" id="none" hidden>
+        <h1 class="d2">No recent order here</h1>
+        <p class="lead">Orders open on the device they were placed from. You can also look one up by its number.</p>
+        <p><a class="btn" asp-controller="Cart" asp-action="Track">Track an order</a></p>
+    </div>
+</div>
+@section Scripts { <script src="~/js/checkout.js" asp-append-version="true"></script> }

@@ -1,0 +1,89 @@
+@model RugDetailsViewModel
+@{
+    var r = Model.Rug;
+    var s = ShopOpt.Value;
+    ViewData["Title"] = r.Name;
+    ViewData["Description"] = r.Description;
+    var first = r.Sizes.FirstOrDefault(x => x.Stock > 0) ?? r.Sizes[0];
+    string Stock(int n) => n <= 0 ? "Sold out" : n <= 2 ? $"Only {n} left" : "In stock";
+    var shape = r.Shape switch { RugShape.Organic => "Free form", _ => r.Shape.ToString() };
+}
+<div class="wrap product">
+    <div class="product-photos">
+        <div class="ph"><img src="@Url.Content(r.MainImage)" alt="@r.Name rug, full view" width="960" height="1200"></div>
+        <div class="ph"><img src="@Url.Content(r.RoomImage)" alt="@r.Name rug in a room" width="960" height="960" loading="lazy"></div>
+        <div class="ph"><img src="@Url.Content(r.DetailImage)" alt="Close view of the @r.Name pile" width="900" height="900" loading="lazy"></div>
+    </div>
+
+    <form class="product-info" id="buy" data-slug="@r.Slug" data-name="@r.Name" data-img="@Url.Content(r.MainImage)" data-url="@Url.Action("Details", new { slug = r.Slug })">
+        <div>
+            <p class="small">Ready-made rug</p>
+            <h1 class="d2" style="margin:8px 0 12px">@r.Name</h1>
+            <p class="lead">@r.Material</p>
+        </div>
+        <p class="price-line num" id="price" aria-live="polite">৳@first.Price.ToString("N0")</p>
+        <hr>
+        <p class="muted">@r.Description</p>
+
+        <fieldset>
+            <legend class="legend">Size</legend>
+            <div class="opts">
+                @foreach (var z in r.Sizes)
+                {
+                    <label class="opt @(z.Stock <= 0 ? "out" : "")">
+                        <input type="radio" name="size" value="@z.Id" checked="@(z == first)" data-label="@z.Label" data-price="@z.Price.ToString("0")" data-stock="@z.Stock" data-sqft="@((z.WidthFt * z.LengthFt).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))" data-state="@Stock(z.Stock)">
+                        <span>@z.Label</span>
+                    </label>
+                }
+            </div>
+            <p class="hint" id="stock" aria-live="polite">@Stock(first.Stock)</p>
+        </fieldset>
+
+        <button class="btn wide" id="add" disabled="@(first.Stock <= 0)">@(first.Stock <= 0 ? "Sold out" : "Add to cart")</button>
+        <p class="small">Want this in another size or colour? <a asp-controller="CustomRug" asp-action="Index" style="text-decoration:underline">Order it as a custom rug</a>.</p>
+
+        <dl class="specs">
+            <div><dt>Material</dt><dd>@r.Material</dd></div>
+            <div><dt>Shape</dt><dd>@shape</dd></div>
+            <div><dt>Pile height</dt><dd>@r.PileMm mm</dd></div>
+            <div><dt>Made</dt><dd>By hand, tufted and carved</dd></div>
+        </dl>
+        <div class="acc">
+            <details><summary>Care<i></i></summary><p>Vacuum without a beater bar. Turn the rug twice a year. Blot spills at once with a dry cloth and do not rub. Keep it out of strong sun that lasts all day. New wool sheds for the first few weeks.</p></details>
+            <details><summary>Delivery<i></i></summary><p>৳@s.DeliveryInsideDhaka.ToString("N0") inside Dhaka and ৳@s.DeliveryOutsideDhaka.ToString("N0") outside. A rug over @s.LargeRugSqFt.ToString("0.#") sq ft adds ৳@s.LargeRugSurcharge.ToString("N0"). Cash on delivery is available.</p></details>
+            <details><summary>Returns<i></i></summary><p>Return it unused within @s.ReturnDays days of delivery.</p></details>
+        </div>
+    </form>
+</div>
+
+<section class="wrap sec">
+    <div class="sec-head" style="margin-bottom:40px">
+        <h2 class="d3">More rugs</h2>
+        <a class="link" asp-controller="Rugs" asp-action="Index">All rugs →</a>
+    </div>
+    <div class="grid">@foreach (var x in Model.Related) { <partial name="_RugCard" model="x" /> }</div>
+</section>
+@section Scripts {
+<script>
+    (() => {
+        const form = document.getElementById('buy'), add = document.getElementById('add'), d = form.dataset;
+        const pick = () => form.querySelector('[name=size]:checked').dataset;
+        const sync = () => {
+            const z = pick(), out = +z.stock <= 0;
+            document.getElementById('price').textContent = Shop.taka(+z.price);
+            document.getElementById('stock').textContent = z.state;
+            add.disabled = out; add.textContent = out ? 'Sold out' : 'Add to cart';
+        };
+        form.addEventListener('change', sync);
+        form.addEventListener('submit', e => {
+            e.preventDefault();
+            const z = pick(), id = form.querySelector('[name=size]:checked').value, key = 'ready-' + id;
+            const have = Shop.cart.items().find(i => i.key === key);
+            if (have && have.qty >= +z.stock) return Shop.toast(`You already have all ${z.stock} in your cart`);
+            Shop.cart.add({ key, type: 'ready', name: d.name, size: z.label, price: +z.price, sqft: +z.sqft, qty: 1, max: +z.stock, img: d.img, url: d.url });
+            Shop.toast(`${d.name} added`);
+        });
+        sync();
+    })();
+</script>
+}

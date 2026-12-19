@@ -1,0 +1,105 @@
+@{
+    var s = ShopOpt.Value;
+    var c = CustomOpt.Value;
+    var title = ViewData["Title"] as string;
+    var path = Context.Request.Path.Value ?? "/";
+    string? Cur(string p) => path.StartsWith(p, StringComparison.OrdinalIgnoreCase) ? "page" : null;
+    var config = new
+    {
+        rate = c.RatePerSqFt, minArea = c.MinBillableSqFt, minSide = c.MinSideFt, maxW = c.MaxWidthFt, maxL = c.MaxLengthFt,
+        advance = c.AdvancePercent, maxMb = c.MaxUploadMb, inside = s.DeliveryInsideDhaka, outside = s.DeliveryOutsideDhaka,
+        largeFee = s.LargeRugSurcharge, largeSqFt = s.LargeRugSqFt, root = Url.Content("~/")
+    };
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@(title == null ? $"{s.Name}: handmade and custom rugs" : $"{title} · {s.Name}")</title>
+    <meta name="description" content="@(ViewData["Description"] ?? "Hand-tufted rugs made in Bangladesh. Buy a ready design, or send your own and see the price as you type the size.")">
+    <meta name="theme-color" content="#ebe7e0">
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@@0,14..32,300..600;1,14..32,300..600&family=Noto+Sans+Bengali:wght@@300..500&display=swap">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
+    <script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="@ViewData["BodyClass"]">
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav">
+        <div class="nav-bar">
+            <a class="logo" asp-controller="Home" asp-action="Index" aria-label="@s.Name, home">@s.Name</a>
+            <div class="nav-right">
+                <nav class="nav-links" id="menu" aria-label="Main">
+                    <a asp-controller="Rugs" asp-action="Index" aria-current="@Cur("/rugs")">Rugs</a>
+                    <a asp-controller="CustomRug" asp-action="Index" aria-current="@Cur("/custom-rug")">Custom rug</a>
+                    <a asp-controller="Home" asp-action="Gallery" aria-current="@Cur("/gallery")">Gallery</a>
+                    <a asp-controller="Home" asp-action="Faq" aria-current="@Cur("/faq")">Questions</a>
+                </nav>
+                <a class="cart-link" asp-controller="Cart" asp-action="Index" aria-label="Cart">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3.5 6.5h13l-1 10.5h-11z" /><path d="M7 8.5V5.2a3 3 0 0 1 6 0v3.3" /></svg>
+                    <span class="cart-count" hidden></span>
+                </a>
+                <a class="btn light" asp-controller="Rugs" asp-action="Index">Shop now</a>
+                <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+            </div>
+        </div>
+    </header>
+
+    <main id="main">@RenderBody()</main>
+
+    <footer class="foot">
+        <div class="foot-cols">
+            <div>
+                <h2>Follow your order</h2>
+                <p>Enter your order number. You do not need an account.</p>
+                <form class="pill-form" asp-controller="Cart" asp-action="Track" method="get">
+                    <label class="sr" for="foot-no">Order number</label>
+                    <input id="foot-no" name="no" placeholder="Order number" autocomplete="off" required>
+                    <button class="btn">Track</button>
+                </form>
+            </div>
+            <div>
+                <h2>Shop</h2>
+                <ul>
+                    <li><a asp-controller="Rugs" asp-action="Index">All rugs</a></li>
+                    <li><a asp-controller="CustomRug" asp-action="Index">Design your own</a></li>
+                    <li><a asp-controller="Home" asp-action="Gallery">Finished work</a></li>
+                </ul>
+            </div>
+            <div>
+                <h2>Workshop</h2>
+                <ul>
+                    <li><a asp-controller="Home" asp-action="About">Our story</a></li>
+                    <li><a asp-controller="Home" asp-action="Contact">Contact</a></li>
+                    <li><a href="https://wa.me/@s.WhatsApp" target="_blank" rel="noopener">WhatsApp</a></li>
+                </ul>
+            </div>
+            <div>
+                <h2>Help</h2>
+                <ul>
+                    <li><a asp-controller="Home" asp-action="Faq">Questions</a></li>
+                    <li><a asp-controller="Home" asp-action="Policy" asp-route-slug="delivery">Delivery</a></li>
+                    <li><a asp-controller="Home" asp-action="Policy" asp-route-slug="returns">Returns</a></li>
+                </ul>
+            </div>
+        </div>
+        <span class="wordmark" aria-hidden="true">@s.Name</span>
+        <div class="foot-end">
+            <span>© @DateTime.Now.Year @s.Name</span>
+            <a asp-controller="Home" asp-action="Policy" asp-route-slug="privacy">Privacy</a>
+            <a asp-controller="Home" asp-action="Policy" asp-route-slug="terms">Terms</a>
+        </div>
+    </footer>
+
+    <div class="toast" role="status" aria-live="polite"><span></span><a class="btn light" asp-controller="Cart" asp-action="Index">View cart</a></div>
+
+    <script type="application/json" id="shop-config">@Json.Serialize(config)</script>
+    <script src="~/js/cart.js" asp-append-version="true"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

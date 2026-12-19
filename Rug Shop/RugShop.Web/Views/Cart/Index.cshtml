@@ -1,0 +1,19 @@
+@{ ViewData["Title"] = "Cart"; }
+<div class="wrap page-top sec">
+    <h1 class="d2" style="margin-bottom:44px">Your cart</h1>
+    <div class="empty" id="empty" style="padding-top:0" hidden>
+        <p class="lead">Nothing here yet. Pick a ready rug, or design one to your own size.</p>
+        <p style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn" asp-controller="Rugs" asp-action="Index">See all rugs</a><a class="btn ghost" asp-controller="CustomRug" asp-action="Index">Design your own</a></p>
+    </div>
+    <div class="cart" id="full" hidden>
+        <div id="lines"></div>
+        <aside class="sum" aria-label="Summary">
+            <h2 class="h4">Summary</h2>
+            <dl id="sums"></dl>
+            <hr>
+            <p class="hint" style="margin:0" id="note"></p>
+            <a class="btn wide" asp-controller="Cart" asp-action="Checkout">Go to checkout</a>
+        </aside>
+    </div>
+</div>
+@section Scripts { <script src="~/js/checkout.js" asp-append-version="true"></script> }

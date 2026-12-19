@@ -1,0 +1,14 @@
+@model PolicyPage
+@{ ViewData["Title"] = Model.Title; ViewData["Description"] = Model.Intro; }
+<div class="wrap page-top sec split">
+    <div class="page-head" style="margin:0">
+        <h1 class="d2">@Model.Title</h1>
+        <p class="lead">@Model.Intro</p>
+    </div>
+    <div class="prose">
+        @foreach (var x in Model.Sections)
+        {
+            <section><h2 class="h4">@x.Heading</h2>@foreach (var p in x.Paragraphs) { <p>@p</p> }</section>
+        }
+    </div>
+</div>

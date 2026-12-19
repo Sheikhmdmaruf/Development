@@ -1,0 +1,75 @@
+@model ShopViewModel
+@{
+    ViewData["Title"] = "All rugs";
+    ViewData["Description"] = "Ready-made hand-tufted rugs. Filter by size, price, colour and shape.";
+    var f = Model.Filter;
+    string Set(object? v) => v == null || v.ToString() == "" ? "" : "set";
+    var shapes = new[] { (RugShape.Rectangle, "Rectangle"), (RugShape.Round, "Round"), (RugShape.Runner, "Runner"), (RugShape.Organic, "Free form") };
+}
+<div class="wrap page-top sec">
+    <div class="page-head">
+        <h1 class="d2">All rugs</h1>
+        <p class="lead">Finished and ready to send. Need another size or your own drawing? <a asp-controller="CustomRug" asp-action="Index" style="text-decoration:underline;text-underline-offset:4px">Design your own rug</a>.</p>
+    </div>
+
+    <form class="filters" method="get" data-autosubmit>
+        <input class="search" type="search" name="q" value="@f.Q" placeholder="Search by name" aria-label="Search by name">
+        <select name="size" aria-label="Size" class="@Set(f.Size)">
+            <option value="">Any size</option>
+            <option value="Small" selected="@(f.Size == "Small")">Small, up to 15 sq ft</option>
+            <option value="Medium" selected="@(f.Size == "Medium")">Medium, up to 30 sq ft</option>
+            <option value="Large" selected="@(f.Size == "Large")">Large, over 30 sq ft</option>
+        </select>
+        <select name="price" aria-label="Price" class="@Set(f.Price)">
+            <option value="">Any price</option>
+            <option value="under-8000" selected="@(f.Price == "under-8000")">Under ৳8,000</option>
+            <option value="8000-15000" selected="@(f.Price == "8000-15000")">৳8,000 to ৳15,000</option>
+            <option value="over-15000" selected="@(f.Price == "over-15000")">Over ৳15,000</option>
+        </select>
+        <select name="color" aria-label="Colour" class="@Set(f.Color)">
+            <option value="">Any colour</option>
+            @foreach (var c in Model.Colors) { <option value="@c" selected="@(f.Color == c)">@c</option> }
+        </select>
+        <select name="shape" aria-label="Shape" class="@Set(f.Shape)">
+            <option value="">Any shape</option>
+            @foreach (var (v, label) in shapes) { <option value="@v" selected="@(f.Shape == v)">@label</option> }
+        </select>
+        <select name="sort" aria-label="Sort by">
+            <option value="">Our order</option>
+            <option value="price-asc" selected="@(f.Sort == "price-asc")">Price, low to high</option>
+            <option value="price-desc" selected="@(f.Sort == "price-desc")">Price, high to low</option>
+            <option value="name" selected="@(f.Sort == "name")">Name</option>
+        </select>
+        <button class="btn">Show</button>
+    </form>
+
+    <div class="result-line">
+        <span>@Model.Rugs.Count @(Model.Rugs.Count == 1 ? "rug" : "rugs")</span>
+        @if (f.HasAny) { <a class="link" asp-controller="Rugs" asp-action="Index">Clear filters</a> }
+    </div>
+
+    @if (Model.Rugs.Count == 0)
+    {
+        <div class="empty">
+            <h2 class="h4">No ready rug matches that</h2>
+            <p class="muted">Clear a filter to see more, or have one made in the size and colours you want.</p>
+            <a class="btn" asp-controller="CustomRug" asp-action="Index">Design your own rug</a>
+        </div>
+    }
+    else
+    {
+        <div class="grid">@foreach (var rug in Model.Rugs) { <partial name="_RugCard" model="rug" /> }</div>
+    }
+</div>
+@section Scripts {
+<script>
+    // Apply a filter as soon as it is chosen, and keep empty values out of the link.
+    (() => {
+        const form = document.querySelector('[data-autosubmit]');
+        const go = () => { const p = new URLSearchParams([...new FormData(form)].filter(([, v]) => v)); location.href = location.pathname + (p.size ? '?' + p : ''); };
+        form.addEventListener('submit', e => { e.preventDefault(); go(); });
+        form.addEventListener('change', e => { if (e.target.matches('select')) go(); });
+        form.querySelector('.btn').hidden = true;
+    })();
+</script>
+}

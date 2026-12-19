@@ -1,0 +1,17 @@
+@{ ViewData["Title"] = "Track your order"; }
+<div class="wrap page-top sec split">
+    <div>
+        <div class="page-head" style="margin-bottom:32px">
+            <h1 class="d2">Track your order</h1>
+            <p class="lead">Use the order number we gave you and the mobile number you ordered with.</p>
+        </div>
+        <form class="form narrow" id="track" style="gap:20px" novalidate>
+            <div class="f"><label for="no">Order number</label><input class="field num" id="no" name="no" autocomplete="off" placeholder="RUG-000000" value="@Context.Request.Query["no"]"></div>
+            <div class="f"><label for="phone">Mobile number</label><input class="field num" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX"></div>
+            <p class="err" id="track-err" role="alert" style="margin:0" hidden></p>
+            <div><button class="btn">Show my order</button></div>
+        </form>
+    </div>
+    <div id="result" aria-live="polite"></div>
+</div>
+@section Scripts { <script src="~/js/checkout.js" asp-append-version="true"></script> }

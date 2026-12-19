@@ -1,0 +1,109 @@
+@{
+    ViewData["Title"] = "Design your own rug";
+    ViewData["Description"] = "Upload a design, type the size and see the price of your custom rug straight away.";
+    var c = CustomOpt.Value;
+    var s = ShopOpt.Value;
+    var wools = new[] { ("Cream", "#e6dccb"), ("Sand", "#c9a27c"), ("Terracotta", "#c97f55"), ("Brick", "#8c3b2a"), ("Pink", "#d9a79b"), ("Mustard", "#d19a3c"), ("Sage", "#8a9a7b"), ("Forest", "#35504f"), ("Sky", "#86a3b1"), ("Indigo", "#2f4a5c"), ("Brown", "#5c3a28"), ("Charcoal", "#33322f") };
+    string Ft(decimal d) => d.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+}
+<div class="wrap page-top sec">
+    <div class="page-head">
+        <h1 class="d2">Design your own rug</h1>
+        <p class="lead">Type the size, add your design, and the price updates as you go. We send a preview before we start.</p>
+    </div>
+
+    <form class="custom" id="custom" novalidate>
+        <div class="preview">
+            <div class="stage" aria-hidden="true">
+                <div class="mat" id="mat">
+                    <div class="mat-in" id="mat-in"></div>
+                    <span class="dim w" id="dim-w"></span><span class="dim l" id="dim-l"></span>
+                </div>
+            </div>
+            <p class="hint" id="preview-note">A rough picture of shape and size. Your real preview comes from us.</p>
+        </div>
+
+        <div class="form">
+            <fieldset class="f">
+                <legend class="legend">Shape</legend>
+                <div class="opts" style="margin:0">
+                    <label class="opt"><input type="radio" name="shape" value="Rectangle" checked><span>Rectangle</span></label>
+                    <label class="opt"><input type="radio" name="shape" value="Round"><span>Round</span></label>
+                    <label class="opt"><input type="radio" name="shape" value="Oval"><span>Oval</span></label>
+                    <label class="opt"><input type="radio" name="shape" value="Free form"><span>Free form</span></label>
+                </div>
+            </fieldset>
+
+            <div>
+                <div class="two">
+                    <fieldset class="f">
+                        <legend class="legend" id="w-label">Width</legend>
+                        <div class="ftin">
+                            <div class="unit"><input class="field num" id="wf" inputmode="numeric" maxlength="2" value="4" aria-label="Width, feet"><span>ft</span></div>
+                            <div class="unit"><input class="field num" id="wi" inputmode="decimal" maxlength="4" value="6" aria-label="Width, inches"><span>in</span></div>
+                        </div>
+                    </fieldset>
+                    <fieldset class="f" id="len">
+                        <legend class="legend">Length</legend>
+                        <div class="ftin">
+                            <div class="unit"><input class="field num" id="lf" inputmode="numeric" maxlength="2" value="6" aria-label="Length, feet"><span>ft</span></div>
+                            <div class="unit"><input class="field num" id="li" inputmode="decimal" maxlength="4" value="0" aria-label="Length, inches"><span>in</span></div>
+                        </div>
+                    </fieldset>
+                </div>
+                <p class="hint">Up to @Ft(c.MaxWidthFt) × @Ft(c.MaxLengthFt) ft. Round and free-form rugs are charged as the full rectangle around them.</p>
+            </div>
+
+            <div class="f">
+                <label for="file">Your design</label>
+                <div class="drop" id="drop">
+                    <span>Drop an image here, or <u>choose a file</u></span>
+                    <span class="small">JPG, PNG or PDF, up to @c.MaxUploadMb MB</span>
+                    <input type="file" id="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" aria-describedby="file-err">
+                </div>
+                <div class="file-row" id="file-row" hidden><span id="file-name"></span><button type="button" class="text-btn" id="file-x">Remove</button></div>
+                <p class="err" id="file-err" role="alert" hidden></p>
+            </div>
+
+            <div class="f">
+                <label for="notes">Describe your idea</label>
+                <textarea class="field" id="notes" maxlength="1000" placeholder="For example: two cranes over water, with a plain border" aria-describedby="notes-err"></textarea>
+                <p class="err" id="notes-err" role="alert" hidden></p>
+            </div>
+
+            <fieldset class="f">
+                <legend class="legend">Main colours <span class="muted" style="font-weight:400" id="picked">(optional)</span></legend>
+                <div class="sw">
+                    @foreach (var (name, hex) in wools)
+                    {
+                        <label title="@name"><input type="checkbox" name="color" value="@name" data-hex="@hex" aria-label="@name"><i style="--c:@hex"></i></label>
+                    }
+                </div>
+            </fieldset>
+
+            <div class="quote">
+                <div aria-live="polite">
+                    <p class="small" style="color:inherit;opacity:.75;margin-bottom:8px">Rug price</p>
+                    <p class="big-price num" id="q-price"></p>
+                </div>
+                <dl id="q-lines">
+                    <div><dt>Area</dt><dd class="num" id="q-area"></dd></div>
+                    <div><dt>Advance now, @c.AdvancePercent%</dt><dd class="num" id="q-adv"></dd></div>
+                    <div><dt>Before delivery</dt><dd class="num" id="q-bal"></dd></div>
+                    <div><dt>Making time after approval</dt><dd>@c.MakingDaysMin to @c.MakingDaysMax days</dd></div>
+                </dl>
+                <p class="err" id="q-err" role="alert" hidden></p>
+                <a class="btn" id="q-contact" asp-controller="Home" asp-action="Contact" hidden>Contact us</a>
+            </div>
+
+            <div class="form" style="gap:16px">
+                <p class="hint" style="margin:0">Every rug is handmade, so it can vary by @c.Tolerance. @c.FreeChanges design changes are included.</p>
+                <label class="check"><input type="checkbox" id="own"><span>I have the right to use this design. I understand that logos and cartoon characters can be refused.</span></label>
+                <label class="check"><input type="checkbox" id="policy"><span>I accept the <a asp-controller="Home" asp-action="Policy" asp-route-slug="terms" target="_blank">custom rug terms</a> and <a asp-controller="Home" asp-action="Policy" asp-route-slug="returns" target="_blank">return rules</a>.</span></label>
+                <p class="err" id="tick-err" role="alert" style="margin:0" hidden>Tick both boxes to continue.</p>
+                <button class="btn wide" id="add">Add to cart</button>
+            </div>
+        </div>
+    </form>
+</div>
+@section Scripts { <script src="~/js/custom-rug.js" asp-append-version="true"></script> }

@@ -1,0 +1,9 @@
+@model int
+@{ ViewData["Title"] = Model == 404 ? "Page not found" : "Something went wrong"; }
+<div class="wrap page-top sec">
+    <div class="page-head">
+        <h1 class="d2">@(Model == 404 ? "We could not find that page" : "Something went wrong on our side")</h1>
+        <p class="lead">@(Model == 404 ? "The link may be old, or the rug may be gone." : "Please try again in a minute. If it keeps happening, message us.")</p>
+        <p><a class="btn" asp-controller="Rugs" asp-action="Index">See all rugs</a></p>
+    </div>
+</div>
