@@ -68,11 +68,29 @@
   let queued = false;
   addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; frame(); }); } }, { passive: true });
 
-  // footer name fills the full width
-  const mark = $('.wordmark');
+  // menu hides on the way down and returns on the way up
+  let lastY = scrollY;
+  addEventListener('scroll', () => {
+    const y = Math.max(0, Math.min(scrollY, document.documentElement.scrollHeight - innerHeight)), d = y - lastY;
+    if (y < 80) nav.classList.remove('away');
+    else if (Math.abs(d) < 6) return;
+    else nav.classList.toggle('away', d > 0 && !nav.classList.contains('open') && !nav.querySelector(':focus-visible'));
+    lastY = y;
+  }, { passive: true });
+  nav.addEventListener('focusin', () => nav.classList.remove('away'));
+
+  // footer name fills the full width, edge to edge; the slide-under effect is used only if the footer fits the screen
+  const mark = $('.wordmark'), foot = $('.foot'), pen = document.createElement('canvas').getContext('2d');
   const fit = () => {
-    const room = mark.parentElement.clientWidth - parseFloat(getComputedStyle(mark.parentElement).paddingLeft) * 2;
-    mark.style.fontSize = '100px'; mark.style.fontSize = (100 * room / mark.offsetWidth) + 'px';
+    const room = foot.clientWidth - parseFloat(getComputedStyle(foot).paddingLeft) * 2, name = mark.textContent;
+    pen.font = '300 100px Inter';
+    const a = pen.measureText(name[0]), z = pen.measureText(name.at(-1));
+    const left = -a.actualBoundingBoxLeft, right = z.width - z.actualBoundingBoxRight - 5; // 5 = letter spacing
+    mark.style.fontSize = '100px';
+    mark.style.marginLeft = -left / 100 + 'em';
+    mark.style.paddingBottom = Math.max(0, pen.measureText(name).actualBoundingBoxDescent - 3) / 100 + 'em';
+    mark.style.fontSize = 100 * room / (mark.offsetWidth - left - right) + 'px';
+    foot.classList.toggle('reveal', foot.offsetHeight <= innerHeight);
   };
   addEventListener('resize', () => { fit(); frame(); });
   document.fonts?.ready.then(fit);

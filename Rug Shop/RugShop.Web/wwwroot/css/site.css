@@ -59,6 +59,8 @@ em { font-style: italic; }
 /* ---------- navigation ---------- */
 .nav { position: fixed; z-index: 50; inset: 16px 0 auto; display: flex; justify-content: center; pointer-events: none; }
 .nav-bar { pointer-events: auto; width: min(1000px, calc(100% - 32px)); height: 60px; padding: 0 7px 0 26px; display: flex; align-items: center; justify-content: space-between; border-radius: 999px; background: rgba(38, 36, 34, .78); color: var(--light); backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2); transition: background .4s; }
+.nav { transition: transform .45s var(--ease); }
+.nav.away { transform: translateY(calc(-100% - 24px)); }
 .over-photo .nav:not(.solid) .nav-bar { background: rgba(38, 36, 34, .42); }
 .logo { font-size: 23px; letter-spacing: -1px; line-height: 1; padding: 10px 0; }
 .nav-right, .nav-links { display: flex; align-items: center; }
@@ -232,7 +234,8 @@ html:not(.js) .moment, html:not(.js) .panels > div { opacity: 1; visibility: vis
 
 /* ---------- footer ---------- */
 .foot { background: var(--dark); color: var(--light); padding: 64px var(--pad) 28px; overflow: hidden; }
-@media (min-width: 1001px) and (min-height: 780px) { .foot { position: sticky; bottom: 0; z-index: 0; } }
+/* site.js adds .reveal only when the whole footer fits on screen */
+.foot.reveal { position: sticky; bottom: 0; z-index: 0; }
 .foot-cols { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; padding-bottom: 40px; border-bottom: 1px solid rgba(255, 255, 255, .12); }
 .foot-cols h2 { font-size: 12px; font-weight: 500; letter-spacing: .9px; text-transform: uppercase; color: rgba(247, 244, 239, .64); padding-bottom: 24px; margin-bottom: 20px; border-bottom: 1px solid rgba(255, 255, 255, .12); }
 .foot-cols li a { display: inline-block; padding: 6px 0; color: rgba(247, 244, 239, .84); }
@@ -241,7 +244,7 @@ html:not(.js) .moment, html:not(.js) .panels > div { opacity: 1; visibility: vis
 .pill-form { display: flex; width: min(360px, 100%); padding: 4px; border-radius: 999px; background: var(--light); color: var(--ink); }
 .pill-form input { flex: 1; min-width: 0; border: 0; background: none; padding: 0 18px; outline: none; }
 .pill-form:focus-within { outline: 2px solid var(--light); outline-offset: 3px; }
-.wordmark { display: block; margin: 40px 0 8px; font-weight: 300; font-size: 27vw; line-height: 1; letter-spacing: -.05em; white-space: nowrap; width: max-content; }
+.wordmark { display: block; margin: 40px 0 28px; font-weight: 300; font-size: 27vw; line-height: .76; letter-spacing: -.05em; white-space: nowrap; width: max-content; }
 .foot-end { display: flex; flex-wrap: wrap; gap: 8px 26px; font-size: 13px; letter-spacing: 0; color: rgba(247, 244, 239, .64); }
 .foot-end a { color: rgba(247, 244, 239, .9); }
 @media (max-width: 1000px) { .foot-cols { grid-template-columns: 1fr 1fr; gap: 40px 24px; } .foot-cols > div:first-child { grid-column: 1 / -1; } .foot-cols h2 { padding-bottom: 14px; margin-bottom: 12px; } }
